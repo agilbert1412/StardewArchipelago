@@ -265,13 +265,19 @@ namespace StardewArchipelago.GameModifications.RandomizedData
         {
             if (randomizedShopItemData.Price.HasValue)
             {
-                var newPrice = (int)Math.Round(randomizedShopItemData.Price.Value * priceMultiplier);
-                if (shopDataItem.TradeItemId != null && shopDataItem.TradeItemId == QualifiedItemIds.QI_GEM || shopDataItem.TradeItemId == QualifiedItemIds.GOLDEN_WALNUT || shopDataItem.TradeItemId == ObjectIds.CALICO_EGG)
+                if (shopDataItem.TradeItemId != null && (shopDataItem.TradeItemId == QualifiedItemIds.QI_GEM || shopDataItem.TradeItemId == QualifiedItemIds.GOLDEN_WALNUT || shopDataItem.TradeItemId == ObjectIds.CALICO_EGG))
                 {
+                    // When using currencies that aren't money, the multiplier should be weaker to be more fair.
+                    if (priceMultiplier > 2)
+                    {
+                        priceMultiplier = Math.Max(2, priceMultiplier / 5);
+                    }
+                    var newPrice = (int)Math.Round(randomizedShopItemData.Price.Value * priceMultiplier);
                     shopDataItem.TradeItemAmount = newPrice;
                 }
                 else
                 {
+                    var newPrice = (int)Math.Round(randomizedShopItemData.Price.Value * priceMultiplier);
                     shopDataItem.Price = newPrice;
                     if (shopDataItem.PriceModifiers != null)
                     {
@@ -292,6 +298,12 @@ namespace StardewArchipelago.GameModifications.RandomizedData
                     var materialItem = _itemManager.GetObjectByName(materialName);
                     var materialQualifiedId = materialItem.GetQualifiedId();
                     shopDataItem.TradeItemId = materialQualifiedId;
+
+                    // For materials, the multiplier should be weaker to be more fair.
+                    if (priceMultiplier > 2)
+                    {
+                        priceMultiplier = Math.Max(2, priceMultiplier / 5);
+                    }
                     shopDataItem.TradeItemAmount = (int)Math.Round(materialAmount * priceMultiplier);
                 }
                 else
