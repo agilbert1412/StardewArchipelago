@@ -65,6 +65,11 @@ namespace StardewArchipelago.GameModifications.Shops
                 var isStorageShopField = _helper.Reflection.GetField<bool>(__instance, "_isStorageShop");
                 var isStorageShop = isStorageShopField.GetValue();
 
+                if (isStorageShop)
+                {
+                    return MethodPrefix.RUN_ORIGINAL_METHOD;
+                }
+
                 if (held_item == null)
                 {
                     if (stock.Stock == 0)
@@ -547,6 +552,15 @@ namespace StardewArchipelago.GameModifications.Shops
         {
             try
             {
+                // protected bool _isStorageShop;
+                var isStorageShopField = _helper.Reflection.GetField<bool>(__instance, "_isStorageShop");
+                var isStorageShop = isStorageShopField.GetValue();
+
+                if (isStorageShop)
+                {
+                    return MethodPrefix.RUN_ORIGINAL_METHOD;
+                }
+
                 DrawMenuBoxes(__instance, b);
                 DrawCurrency(__instance, b);
                 DrawForSaleItems(__instance, b);
