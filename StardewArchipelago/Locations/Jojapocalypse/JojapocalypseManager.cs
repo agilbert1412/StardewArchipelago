@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using StardewArchipelago.Archipelago;
 using StardewArchipelago.Archipelago.SlotData.SlotEnums;
+using StardewArchipelago.Items.Traps;
 using StardewArchipelago.Locations.InGameLocations;
 using StardewArchipelago.Logging;
 using StardewArchipelago.Stardew;
@@ -34,7 +35,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             _jojaConsequencesPatcher = new JojapocalypseConsequencesPatcher(logger, modHelper, harmony, _archipelago, jojaLocationChecker);
         }
 
-        public void PatchAllJojaLogic()
+        public void PatchAllJojaLogic(TrapExecutor trapExecutor)
         {
             if (_archipelago.SlotData.Jojapocalypse.Jojapocalypse == JojapocalypseSetting.Disabled)
             {
@@ -49,7 +50,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
 
             // _jojaDisabler.DisablePerfectionWaivers(); // We allow this on Jojapocalypse?
             _jojapocalypseShopPatcher.PatchJojaShops();
-            _jojaConsequencesPatcher.PatchAllConsequences();
+            _jojaConsequencesPatcher.PatchAllConsequences(trapExecutor);
         }
 
         public void CleanAllJojaLogic()

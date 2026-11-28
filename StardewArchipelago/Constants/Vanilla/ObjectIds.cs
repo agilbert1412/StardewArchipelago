@@ -538,6 +538,8 @@
         public const string ROASTED_HAZELNUTS = "607";
         public const string ROE = "812";
         public const string ROOTS_PLATTER = "244";
+        public const string ROTTEN_PLANT_A = "747";
+        public const string ROTTEN_PLANT_B = "748";
         public const string RUBY = "64";
         public const string RUBY_RING = "534";
         public const string RUSTIC_PLANK_FLOOR = "840";

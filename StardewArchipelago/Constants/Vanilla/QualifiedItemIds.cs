@@ -297,6 +297,8 @@ namespace StardewArchipelago.Constants.Vanilla
         public static readonly string RIVER_JELLY = QualifiedObjectId(ObjectIds.RIVER_JELLY);
         public static readonly string ROASTED_HAZELNUTS = QualifiedObjectId(ObjectIds.ROASTED_HAZELNUTS);
         public static readonly string ROOTS_PLATTER = QualifiedObjectId(ObjectIds.ROOTS_PLATTER);
+        public static readonly string ROTTEN_PLANT_A = QualifiedObjectId(ObjectIds.ROTTEN_PLANT_A);
+        public static readonly string ROTTEN_PLANT_B = QualifiedObjectId(ObjectIds.ROTTEN_PLANT_B);
         public static readonly string RUBY = QualifiedObjectId(ObjectIds.RUBY);
         public static readonly string SALAD = QualifiedObjectId(ObjectIds.SALAD);
         public static readonly string SALMON = QualifiedObjectId(ObjectIds.SALMON);

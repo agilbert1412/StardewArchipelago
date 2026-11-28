@@ -330,7 +330,7 @@ namespace StardewArchipelago
             _locationsPatcher = new LocationPatcher(_logger, _helper, Config, _harmony, _archipelago, State, _locationChecker, _jojaLocationChecker, _stardewItemManager, _weaponsManager, _bundlesManager, seedShopStockModifier, friends, _itemManager.TrapManager, bank, nameSimplifier, _giftHandler.Sender, _shippingBehaviors, _testerFeatures);
             _chatForwarder.ListenToChatMessages();
             _logicPatcher.PatchAllGameLogic();
-            _jojapocalypseManager.PatchAllJojaLogic();
+            _jojapocalypseManager.PatchAllJojaLogic(trapExecutor);
             _modLogicPatcher = new ModRandomizedLogicPatcher(_logger, _helper, _harmony, _archipelago, seedShopStockModifier, _stardewItemManager, nameSimplifier);
             _modLogicPatcher.PatchAllGameLogic();
             _mailPatcher.PatchMailBoxForApItems();

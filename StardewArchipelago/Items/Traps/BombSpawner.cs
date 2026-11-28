@@ -15,6 +15,11 @@ namespace StardewArchipelago.Items.Traps
 
         public void SpawnBomb(int explosionRadius, int delay = 0)
         {
+            if (explosionRadius <= 0)
+            {
+                return;
+            }
+
             var location = Game1.player.currentLocation;
             var tile = Game1.player.Tile;
             var x = tile.X * 64;

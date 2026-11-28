@@ -1,18 +1,20 @@
 ﻿using HarmonyLib;
-using StardewArchipelago.Archipelago;
-using StardewModdingAPI;
-using StardewValley.Locations;
-using System;
 using KaitoKid.Utilities.Interfaces;
 using Microsoft.Xna.Framework;
+using StardewArchipelago.Archipelago;
+using StardewArchipelago.Items.Traps;
 using StardewArchipelago.Locations.Jojapocalypse.Consequences;
+using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.Minigames;
+using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
+using System;
 
 namespace StardewArchipelago.Locations.Jojapocalypse
 {
@@ -23,6 +25,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
         private readonly Harmony _harmony;
         private readonly IModHelper _modHelper;
         private readonly JojaLocationChecker _jojaLocationChecker;
+        private TrapExecutor _trapExecutor;
 
         public JojapocalypseConsequencesPatcher(ILogger logger, IModHelper modHelper, Harmony harmony, StardewArchipelagoClient archipelago, JojaLocationChecker jojaLocationChecker)
         {
@@ -38,8 +41,8 @@ namespace StardewArchipelago.Locations.Jojapocalypse
         private void InitializeAllConsequences()
         {
             ToolConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Tools take extra energy to swing
-            CropConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Crops sometimes die
-            MineshaftConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // The elevator undergoes maintenance
+            CropConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Crops sometimes die, Fruit Trees sometimes produce rotten plants
+            MineshaftConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // The elevator undergoes maintenance, Skull cavern treasures contain bombs
             SkillsConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Natural resources spawn less
             BuildingConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Buildings take longer to build
             // Story Quests
@@ -68,8 +71,10 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             HatConsequences.OnUpdateTicked(updateTickedEventArgs);
         }
 
-        public void PatchAllConsequences()
+        public void PatchAllConsequences(TrapExecutor trapExecutor)
         {
+            _trapExecutor = trapExecutor;
+
             _harmony.Patch(
                 original: AccessTools.Method(typeof(Tool), nameof(Tool.DoFunction)),
                 postfix: new HarmonyMethod(typeof(ToolConsequences), nameof(ToolConsequences.DoFunction_ConsumeExtraEnergy_Postfix))
@@ -78,6 +83,17 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             _harmony.Patch(
                 original: AccessTools.Method(typeof(Crop), nameof(Crop.newDay)),
                 prefix: new HarmonyMethod(typeof(CropConsequences), nameof(CropConsequences.NewDay_ChanceOfDying_Prefix))
+            );
+
+            _harmony.Patch(
+                original: AccessTools.Method(typeof(FruitTree), "TryCreateFruit"),
+                prefix: new HarmonyMethod(typeof(CropConsequences), nameof(CropConsequences.TryCreateFruit_ChanceOfRottenFruit_Prefix))
+            );
+
+            MineshaftConsequences.LateInitialize(_trapExecutor);
+            _harmony.Patch(
+                original: AccessTools.Method(typeof(Chest), nameof(Chest.checkForAction)),
+                prefix: new HarmonyMethod(typeof(MineshaftConsequences), nameof(MineshaftConsequences.CheckForAction_TrappedChests_Prefix))
             );
 
             PatchSkillConsequences();
