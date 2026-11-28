@@ -288,7 +288,14 @@ namespace StardewArchipelago.Archipelago
 
         private static bool HandleFriendshipCommand(string message)
         {
-            var friendshipPrefix = $"{COMMAND_PREFIX}friendship ";
+            var friendshipPrefix = $"{COMMAND_PREFIX}friendship";
+            if (message.Trim() == friendshipPrefix)
+            {
+                Game1.chatBox?.addMessage($"Specify a character to check your friendship with. For example, `!!friendship Robin`", Color.Gold);
+                return true;
+            }
+
+            friendshipPrefix += " ";
             if (!message.StartsWith(friendshipPrefix))
             {
                 return false;
