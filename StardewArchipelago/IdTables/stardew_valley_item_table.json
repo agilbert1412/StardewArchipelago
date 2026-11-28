@@ -1054,7 +1054,7 @@
         },
         "Fishing Information Broadcasting Service": {
             "code": 717280,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Sinister Signal": {
             "code": 717281,
@@ -1134,15 +1134,15 @@
         },
         "Warrior Ring": {
             "code": 717300,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Vampire Ring": {
             "code": 717301,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Savage Ring": {
             "code": 717302,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Ring of Yoba": {
             "code": 717303,
@@ -1194,7 +1194,7 @@
         },
         "Crabshell Ring": {
             "code": 717315,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Napalm Ring": {
             "code": 717316,
@@ -1202,11 +1202,11 @@
         },
         "Thorns Ring": {
             "code": 717317,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Lucky Ring": {
             "code": 717318,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Hot Java Ring": {
             "code": 717319,
@@ -1214,23 +1214,23 @@
         },
         "Protection Ring": {
             "code": 717320,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Soul Sapper Ring": {
             "code": 717321,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Phoenix Ring": {
             "code": 717322,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Immunity Band": {
             "code": 717323,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Glowstone Ring": {
             "code": 717324,
-            "classification": "useful"
+            "classification": "progression"
         },
         "Fairy Dust Recipe": {
             "code": 717325,

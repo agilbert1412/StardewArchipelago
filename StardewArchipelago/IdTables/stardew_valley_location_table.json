@@ -1304,7 +1304,7 @@
         },
         "Rat Problem Cutscene": {
             "code": 717252,
-            "region": "Enter Town From Bus Stop",
+            "region": "Town Community Center Cutscene",
             "tags": ["MANDATORY"],
             "content_packs": []
         },
@@ -2268,340 +2268,340 @@
             "tags": ["EASY_SECRET", "SECRETSANITY"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 1": {
+        "Help Wanted: Gathering Copper Ore": {
             "code": 717801,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 5",
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 2": {
+        "Help Wanted: Gathering Iron Ore": {
             "code": 717802,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 45",
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 3": {
+        "Help Wanted: Gathering Gold Ore": {
             "code": 717803,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 85",
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 4": {
+        "Help Wanted: Gathering Coal": {
             "code": 717804,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 45",
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 5": {
+        "Help Wanted: Gathering Wood": {
             "code": 717805,
             "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 6": {
+        "Help Wanted: Gathering Stone": {
             "code": 717806,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 5",
+            "tags": ["HELP_WANTED", "HELP_WANTED_GATHERING"],
             "content_packs": []
         },
-        "Help Wanted: Gathering 7": {
-            "code": 717807,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
-            "content_packs": []
-        },
-        "Help Wanted: Gathering 8": {
-            "code": 717808,
-            "region": "Forest",
-            "tags": ["HELP_WANTED"],
-            "content_packs": []
-        },
-        "Help Wanted: Slay Monsters 1": {
+        "Help Wanted: Slay Green Slime": {
             "code": 717811,
             "region": "The Mines - Floor 5",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 2": {
+        "Help Wanted: Slay Rock Crab": {
             "code": 717812,
             "region": "The Mines - Floor 15",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 3": {
+        "Help Wanted: Slay Duggy": {
             "code": 717813,
-            "region": "The Mines - Floor 25",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 15",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 4": {
+        "Help Wanted: Slay Frost Jelly": {
             "code": 717814,
-            "region": "The Mines - Floor 35",
-            "tags": ["HELP_WANTED"],
-            "content_packs": []
-        },
-        "Help Wanted: Slay Monsters 5": {
-            "code": 717815,
             "region": "The Mines - Floor 45",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 6": {
+        "Help Wanted: Slay Skeleton": {
+            "code": 717815,
+            "region": "The Mines - Floor 75",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
+            "content_packs": []
+        },
+        "Help Wanted: Slay Dust Sprite": {
             "code": 717816,
             "region": "The Mines - Floor 55",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 7": {
+        "Help Wanted: Slay Sludge": {
             "code": 717817,
-            "region": "The Mines - Floor 65",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 85",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Slay Monsters 8": {
+        "Help Wanted: Slay Ghost": {
             "code": 717818,
-            "region": "The Mines - Floor 75",
-            "tags": ["HELP_WANTED"],
+            "region": "The Mines - Floor 55",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 1": {
+        "Help Wanted: Slay Lava Crab": {
+            "code": 717819,
+            "region": "The Mines - Floor 95",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
+            "content_packs": []
+        },
+        "Help Wanted: Slay Squid Kid": {
+            "code": 717820,
+            "region": "The Mines - Floor 105",
+            "tags": ["HELP_WANTED", "HELP_WANTED_SLAYING"],
+            "content_packs": []
+        },
+        "Help Wanted: Fishing Population Spring": {
             "code": 717821,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 2": {
+        "Help Wanted: Fishing Population Summer": {
             "code": 717822,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 3": {
+        "Help Wanted: Fishing Population Fall": {
             "code": 717823,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 4": {
+        "Help Wanted: Fishing Population Winter": {
             "code": 717824,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 5": {
+        "Help Wanted: Fishing Art Spring": {
             "code": 717825,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 6": {
+        "Help Wanted: Fishing Art Summer": {
             "code": 717826,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 7": {
+        "Help Wanted: Fishing Art Fall": {
             "code": 717827,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Fishing 8": {
+        "Help Wanted: Fishing Art Winter": {
             "code": 717828,
             "region": "Fishing",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_FISHING"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 1": {
+        "Help Wanted: Item Delivery Abigail": {
             "code": 717841,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 2": {
+        "Help Wanted: Item Delivery Caroline": {
             "code": 717842,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 3": {
+        "Help Wanted: Item Delivery Clint": {
             "code": 717843,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 4": {
+        "Help Wanted: Item Delivery Demetrius": {
             "code": 717844,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 5": {
+        "Help Wanted: Item Delivery Willy": {
             "code": 717845,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 6": {
+        "Help Wanted: Item Delivery Elliott": {
             "code": 717846,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 7": {
+        "Help Wanted: Item Delivery Emily": {
             "code": 717847,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 8": {
+        "Help Wanted: Item Delivery Evelyn": {
             "code": 717848,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 9": {
+        "Help Wanted: Item Delivery George": {
             "code": 717849,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 10": {
+        "Help Wanted: Item Delivery Gus": {
             "code": 717850,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 11": {
+        "Help Wanted: Item Delivery Haley": {
             "code": 717851,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 12": {
+        "Help Wanted: Item Delivery Harvey": {
             "code": 717852,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 13": {
+        "Help Wanted: Item Delivery Jodi": {
             "code": 717853,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 14": {
+        "Help Wanted: Item Delivery Alex": {
             "code": 717854,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 15": {
+        "Help Wanted: Item Delivery Kent": {
             "code": 717855,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 16": {
+        "Help Wanted: Item Delivery Leah": {
             "code": 717856,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 17": {
+        "Help Wanted: Item Delivery Lewis": {
             "code": 717857,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 18": {
+        "Help Wanted: Item Delivery Linus": {
             "code": 717858,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 19": {
+        "Help Wanted: Item Delivery Marnie": {
             "code": 717859,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 20": {
+        "Help Wanted: Item Delivery Maru": {
             "code": 717860,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 21": {
+        "Help Wanted: Item Delivery Pam": {
             "code": 717861,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 22": {
+        "Help Wanted: Item Delivery Penny": {
             "code": 717862,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 23": {
+        "Help Wanted: Item Delivery Pierre": {
             "code": 717863,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 24": {
+        "Help Wanted: Item Delivery Robin": {
             "code": 717864,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 25": {
+        "Help Wanted: Item Delivery Sam": {
             "code": 717865,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 26": {
+        "Help Wanted: Item Delivery Sebastian": {
             "code": 717866,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 27": {
+        "Help Wanted: Item Delivery Shane": {
             "code": 717867,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 28": {
+        "Help Wanted: Item Delivery Wizard": {
             "code": 717868,
-            "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "region": "Wizard Tower",
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 29": {
+        "Help Wanted: Item Delivery Dwarf": {
             "code": 717869,
-            "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "region": "Mines Dwarf Shop",
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 30": {
+        "Help Wanted: Item Delivery Sandy": {
             "code": 717870,
-            "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "region": "Desert",
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 31": {
+        "Help Wanted: Item Delivery Krobus": {
             "code": 717871,
-            "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "region": "Sewer - Shop",
+            "tags": ["HELP_WANTED", "HELP_WANTED_ITEM_DELIVERY"],
             "content_packs": []
         },
-        "Help Wanted: Item Delivery 32": {
+        "Help Wanted: Saying 'Hello'": {
             "code": 717872,
             "region": "Town",
-            "tags": ["HELP_WANTED"],
+            "tags": ["HELP_WANTED", "HELP_WANTED_HELLO"],
             "content_packs": []
         },
         "Traveling Merchant Sunday Item 1": {
@@ -3290,7 +3290,7 @@
         },
         "Fishsanity: Scorpion Carp": {
             "code": 718045,
-            "region": "Desert",
+            "region": "Fishing",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
@@ -3356,91 +3356,91 @@
         },
         "Fishsanity: Crayfish": {
             "code": 718056,
-            "region": "Town",
+            "region": "Crab Pot in Freshwater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Snail": {
             "code": 718057,
-            "region": "Town",
+            "region": "Crab Pot in Freshwater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Periwinkle": {
             "code": 718058,
-            "region": "Town",
+            "region": "Crab Pot in Freshwater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Lobster": {
             "code": 718059,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Clam": {
             "code": 718060,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Crab": {
             "code": 718061,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Cockle": {
             "code": 718062,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Mussel": {
             "code": 718063,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Shrimp": {
             "code": 718064,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Oyster": {
             "code": 718065,
-            "region": "Beach",
+            "region": "Crab Pot in Seawater",
             "tags": ["FISHSANITY"],
             "content_packs": []
         },
         "Fishsanity: Son of Crimsonfish": {
             "code": 718066,
-            "region": "Qi's Walnut Room",
+            "region": "Fishing",
             "tags": ["FISHSANITY", "GINGER_ISLAND", "REQUIRES_QI_ORDERS"],
             "content_packs": ["Ginger Island (Vanilla)", "Qi Board (Vanilla)"]
         },
         "Fishsanity: Glacierfish Jr.": {
             "code": 718067,
-            "region": "Qi's Walnut Room",
+            "region": "Fishing",
             "tags": ["FISHSANITY", "GINGER_ISLAND", "REQUIRES_QI_ORDERS"],
             "content_packs": ["Ginger Island (Vanilla)", "Qi Board (Vanilla)"]
         },
         "Fishsanity: Legend II": {
             "code": 718068,
-            "region": "Qi's Walnut Room",
+            "region": "Fishing",
             "tags": ["FISHSANITY", "GINGER_ISLAND", "REQUIRES_QI_ORDERS"],
             "content_packs": ["Ginger Island (Vanilla)", "Qi Board (Vanilla)"]
         },
         "Fishsanity: Ms. Angler": {
             "code": 718069,
-            "region": "Qi's Walnut Room",
+            "region": "Fishing",
             "tags": ["FISHSANITY", "GINGER_ISLAND", "REQUIRES_QI_ORDERS"],
             "content_packs": ["Ginger Island (Vanilla)", "Qi Board (Vanilla)"]
         },
         "Fishsanity: Radioactive Carp": {
             "code": 718070,
-            "region": "Qi's Walnut Room",
+            "region": "Fishing",
             "tags": ["FISHSANITY", "GINGER_ISLAND", "REQUIRES_QI_ORDERS"],
             "content_packs": ["Ginger Island (Vanilla)", "Qi Board (Vanilla)"]
         },
@@ -6644,7 +6644,7 @@
         },
         "Meet Elliott": {
             "code": 718751,
-            "region": "Elliott's House",
+            "region": "Beach",
             "tags": ["MEET_VILLAGER"],
             "content_packs": []
         },
@@ -6692,7 +6692,7 @@
         },
         "Meet Leah": {
             "code": 718759,
-            "region": "Leah's Cottage",
+            "region": "Forest",
             "tags": ["MEET_VILLAGER"],
             "content_packs": []
         },
@@ -6764,7 +6764,7 @@
         },
         "Meet Kent": {
             "code": 718771,
-            "region": "Marnie's Ranch",
+            "region": "Sam's House",
             "tags": ["MEET_VILLAGER_ALWAYS"],
             "content_packs": []
         },
@@ -6824,7 +6824,7 @@
         },
         "Meet Vincent": {
             "code": 718781,
-            "region": "Marnie's Ranch",
+            "region": "Sam's House",
             "tags": ["MEET_VILLAGER"],
             "content_packs": []
         },
@@ -7934,7 +7934,7 @@
         },
         "Harvest Powdermelon": {
             "code": 719350,
-            "region": "Summer Farming",
+            "region": "Winter Farming",
             "tags": ["CROPSANITY"],
             "content_packs": []
         },
@@ -19223,6 +19223,234 @@
             "region": "Traveling Cart",
             "tags": ["ENDGAME_LOCATIONS"],
             "content_packs": []
+        },
+        "Forage Sap": {
+            "code": 722201,
+            "region": "Foraging",
+            "tags": ["BASIC_FORAGING", "FORAGING", "TOOL_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Daffodil": {
+            "code": 722202,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Dandelion": {
+            "code": 722203,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Leek": {
+            "code": 722204,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Salmonberry": {
+            "code": 722205,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Spring Onion": {
+            "code": 722206,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Wild Horseradish": {
+            "code": 722207,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Fiddlehead Fern": {
+            "code": 722208,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Grape": {
+            "code": 722209,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Spice Berry": {
+            "code": 722210,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Sweet Pea": {
+            "code": 722211,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Blackberry": {
+            "code": 722212,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Hazelnut": {
+            "code": 722213,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Wild Plum": {
+            "code": 722214,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Crocus": {
+            "code": 722215,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Crystal Fruit": {
+            "code": 722216,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Holly": {
+            "code": 722217,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MANDATORY", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Snow Yam": {
+            "code": 722218,
+            "region": "Foraging",
+            "tags": ["FORAGING", "TOOL_FORAGING", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Winter Root": {
+            "code": 722219,
+            "region": "Foraging",
+            "tags": ["FORAGING", "TOOL_FORAGING", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Clam": {
+            "code": 722220,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Cockle": {
+            "code": 722221,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Coral": {
+            "code": 722222,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Mussel": {
+            "code": 722223,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Nautilus Shell": {
+            "code": 722224,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY", "WINTER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Oyster": {
+            "code": 722225,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Rainbow Shell": {
+            "code": 722226,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Sea Urchin": {
+            "code": 722227,
+            "region": "Foraging",
+            "tags": ["BEACH_FORAGING", "FORAGING", "MANDATORY"],
+            "content_packs": []
+        },
+        "Forage Seaweed": {
+            "code": 722228,
+            "region": "Foraging",
+            "tags": ["BEACH_FARM", "BEACH_FORAGING", "FORAGING"],
+            "content_packs": []
+        },
+        "Forage Cave Carrot": {
+            "code": 722229,
+            "region": "Foraging",
+            "tags": ["FORAGING", "MINES_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Common Mushroom": {
+            "code": 722230,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MANDATORY", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Morel": {
+            "code": 722231,
+            "region": "Foraging",
+            "tags": ["FORAGING", "SPRING_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Red Mushroom": {
+            "code": 722232,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MINES_FORAGING", "SUMMER_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Chanterelle": {
+            "code": 722233,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING"],
+            "content_packs": []
+        },
+        "Forage Purple Mushroom": {
+            "code": 722234,
+            "region": "Foraging",
+            "tags": ["FALL_FORAGING", "FORAGING", "MINES_FORAGING"],
+            "content_packs": []
+        },
+        "Forage Cactus Fruit": {
+            "code": 722235,
+            "region": "Foraging",
+            "tags": ["DESERT_FORAGING", "FORAGING"],
+            "content_packs": []
+        },
+        "Forage Coconut": {
+            "code": 722236,
+            "region": "Foraging",
+            "tags": ["DESERT_FORAGING", "FORAGING"],
+            "content_packs": []
+        },
+        "Forage Ginger": {
+            "code": 722237,
+            "region": "Foraging",
+            "tags": ["FORAGING", "GINGER_ISLAND", "ISLAND_FORAGING", "TOOL_FORAGING"],
+            "content_packs": ["Ginger Island (Vanilla)"]
+        },
+        "Forage Magma Cap": {
+            "code": 722238,
+            "region": "Foraging",
+            "tags": ["FORAGING", "GINGER_ISLAND", "ISLAND_FORAGING"],
+            "content_packs": ["Ginger Island (Vanilla)"]
         },
         "Level 1 Luck": {
             "code": 772001,
