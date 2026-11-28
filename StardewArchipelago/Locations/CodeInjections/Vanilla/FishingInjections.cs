@@ -99,7 +99,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             }
             else if (!_fishsanityExceptions.Contains(itemId))
             {
-                _logger.LogError($"Unrecognized Fishsanity Location: {fishName} [{itemId}]");
+                _logger.LogDebug($"Unrecognized Fishsanity Location: {fishName} [{itemId}]");
             }
             return;
         }
