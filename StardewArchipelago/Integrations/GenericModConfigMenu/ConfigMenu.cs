@@ -440,6 +440,21 @@ namespace StardewArchipelago.Integrations.GenericModConfigMenu
                 setValue: (value) => Config.UseLegacyRandomization = value
             );
 
+            var goldClockValues = Enum.GetValues(typeof(GoldClockBehaviorPreference)).Cast<int>().ToArray();
+            var goldClockMin = goldClockValues.Min();
+            var goldClockMax = goldClockValues.Max();
+            configMenu.AddNumberOption(
+                mod: ModManifest,
+                name: () => "Gold Clock Behavior",
+                tooltip: () => "Whether the gold clock can be turned on and off, and whether it can advance time when clicking it",
+                min: goldClockMin,
+                max: goldClockMax,
+                interval: 1,
+                getValue: () => (int)Config.GoldClockBehavior,
+                setValue: (value) => Config.GoldClockBehavior = (GoldClockBehaviorPreference)value,
+                formatValue: (value) => ((GoldClockBehaviorPreference)value).ToString()
+            );
+
             var bonusWalnutsValues = Enum.GetValues(typeof(BonusRepeatableWalnutsPreference)).Cast<int>().ToArray();
             var bonusWalnutsMin = bonusWalnutsValues.Min();
             var bonusWalnutsMax = bonusWalnutsValues.Max();

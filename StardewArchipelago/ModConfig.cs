@@ -1,4 +1,5 @@
-﻿using StardewArchipelago.Archipelago;
+﻿using System;
+using StardewArchipelago.Archipelago;
 
 namespace StardewArchipelago
 {
@@ -187,6 +188,28 @@ namespace StardewArchipelago
         /// <summary>
         /// Should you be allowed to get more than 5 repeatable walnuts per source?
         /// </summary>
+        public GoldClockBehaviorPreference GoldClockBehavior { get; set; } = GoldClockBehaviorPreference.AlwaysPreventDebrisAndAdvanceTime;
+
+        public bool GoldClockDebrisAlwaysAllowed()
+        {
+            return GoldClockBehavior == GoldClockBehaviorPreference.AlwaysAllowDebris || GoldClockBehavior == GoldClockBehaviorPreference.AlwaysAllowDebrisAndAdvanceTime;
+        }
+
+        public bool GoldClockDebrisAlwaysPrevented()
+        {
+            return GoldClockBehavior == GoldClockBehaviorPreference.AlwaysPreventDebris || GoldClockBehavior == GoldClockBehaviorPreference.AlwaysPreventDebrisAndAdvanceTime;
+        }
+
+        public bool GoldClockCanAdvanceTime()
+        {
+            return GoldClockBehavior == GoldClockBehaviorPreference.AlwaysPreventDebrisAndAdvanceTime ||
+                   GoldClockBehavior == GoldClockBehaviorPreference.AlwaysAllowDebrisAndAdvanceTime ||
+                   GoldClockBehavior == GoldClockBehaviorPreference.PromptOnceThenAdvanceTime;
+        }
+
+        /// <summary>
+        /// Should you be allowed to get more than 5 repeatable walnuts per source?
+        /// </summary>
         public BonusRepeatableWalnutsPreference BonusRepeatableWalnuts { get; set; } = BonusRepeatableWalnutsPreference.VeryRare;
 
         /// <summary>
@@ -247,6 +270,16 @@ namespace StardewArchipelago
         HintProgressionUseful = 2,
         HintProgressionUsefulFiller = 3,
         HintEverything = 4,
+    }
+
+    public enum GoldClockBehaviorPreference
+    {
+        Vanilla,
+        AlwaysPreventDebris,
+        AlwaysAllowDebris,
+        PromptOnceThenAdvanceTime,
+        AlwaysPreventDebrisAndAdvanceTime,
+        AlwaysAllowDebrisAndAdvanceTime,
     }
 
     public enum BonusRepeatableWalnutsPreference

@@ -19,6 +19,15 @@ namespace StardewArchipelago.GameModifications.CodeInjections
             _logger = logger;
             _archipelago = archipelago;
             _lastDayGoldClockToggled = 0;
+            var config = ModEntry.Instance.Config;
+            if (config.GoldClockDebrisAlwaysAllowed())
+            {
+                Game1.netWorldState.Value.goldenClocksTurnedOff.Value = true;
+            }
+            else if (config.GoldClockDebrisAlwaysPrevented())
+            {
+                Game1.netWorldState.Value.goldenClocksTurnedOff.Value = false;
+            }
         }
 
         // public virtual bool doAction(Vector2 tileLocation, Farmer who)
@@ -33,13 +42,19 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                     return MethodPrefix.RUN_ORIGINAL_METHOD;
                 }
 
-                if (_lastDayGoldClockToggled != Game1.stats.DaysPlayed)
+                var config = ModEntry.Instance.Config;
+                if (config.GoldClockBehavior == GoldClockBehaviorPreference.Vanilla || 
+                    (config.GoldClockBehavior == GoldClockBehaviorPreference.PromptOnceThenAdvanceTime && _lastDayGoldClockToggled != Game1.stats.DaysPlayed))
                 {
                     _lastDayGoldClockToggled = Game1.stats.DaysPlayed;
                     return MethodPrefix.RUN_ORIGINAL_METHOD;
                 }
 
-                Game1.performTenMinuteClockUpdate();
+                if (config.GoldClockCanAdvanceTime())
+                {
+                    Game1.performTenMinuteClockUpdate();
+                }
+
                 return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
             }
             catch (Exception ex)
