@@ -44,7 +44,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
                 // When bought all 48, about 8.5% chance to succeed at reading a book
                 if (JojapocalypseConsequencesPatcher.RollConsequenceChance(0.05, numberPurchased, nameof(ReadBook_Booksanity_Prefix).GetHash(), __instance.QualifiedItemId.GetHash(), Game1.timeOfDay))
                 {
-                    BookInjections.PlayReadBookAnimation(__instance, location);
+                    BookInjections.PlayReadBookAnimation(__instance, location, "ow");
 
                     var reasons = new[]
                     {
@@ -57,7 +57,6 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
                         "What am I, a nerd?",
                     };
                     var reason = reasons[Game1.random.Next(reasons.Length)];
-
                     Game1.chatBox.addMessage(reason, Color.Red);
                     return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
                 }

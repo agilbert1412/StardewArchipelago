@@ -1,23 +1,14 @@
 ﻿using HarmonyLib;
-using KaitoKid.ArchipelagoUtilities.Net;
 using KaitoKid.ArchipelagoUtilities.Net.Client;
 using KaitoKid.ArchipelagoUtilities.Net.Constants;
 using KaitoKid.Utilities.Interfaces;
-using Microsoft.Xna.Framework;
 using StardewArchipelago.Archipelago.ApworldData;
-using StardewArchipelago.Archipelago.SlotData.SlotEnums;
 using StardewArchipelago.Constants.Vanilla;
 using StardewArchipelago.Extensions;
-using StardewArchipelago.Items;
-using StardewArchipelago.Locations.CodeInjections.Vanilla;
-using StardewArchipelago.Locations.CodeInjections.Vanilla.Quests;
-using StardewArchipelago.Locations.Secrets;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Locations;
 using StardewValley.Quests;
 using System;
-using Object = StardewValley.Object;
 
 namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
 {
@@ -58,6 +49,8 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
                 //{
                 //    return runOriginal;
                 //}
+
+                return MethodPrefix.RUN_ORIGINAL_METHOD;
             }
             catch (Exception ex)
             {
@@ -82,7 +75,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
             }
 
             // When bought all 56, about 10% chance to succeed at reading a book
-            if (JojapocalypseConsequencesPatcher.RollConsequenceChance(0.04, numberPurchased, nameof(TryHandleHelpWantedQuestCompleteWithConsequence).GetHash(), Game1.mine.mineLevel, quest.GetName().GetHash()))
+            if (JojapocalypseConsequencesPatcher.RollConsequenceChance(0.04, numberPurchased, nameof(TryHandleHelpWantedQuestCompleteWithConsequence).GetHash(), Game1.timeOfDay, quest.GetName().GetHash()))
             {
                 string who = quest switch
                 {
@@ -109,12 +102,15 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
                     return true;
                 }
 
-                npc.setNewDialogue("Data\\ExtraDialogue:Morris_PlayerSignedUp");
+                npc.CurrentDialogue.Clear();
+
+                var newDialogue = new Dialogue(npc, nameof(reason), reason);
+                npc.setNewDialogue(newDialogue);
                 Game1.drawDialogue(npc);
 
                 quest.completed.Value = true;
                 Game1.player.questLog.Remove(quest);
-                // Game1.playSound("questcomplete"); // TODO: Find a better "bad" sound for this
+                Game1.playSound("ow");
                 npc.doEmote(12);
 
                 runOriginal = MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
