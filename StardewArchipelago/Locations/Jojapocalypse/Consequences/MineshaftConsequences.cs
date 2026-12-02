@@ -67,7 +67,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse.Consequences
                 }
 
                 // When bought all 11, about 8.5% chance to have a real chest with a real item
-                if (JojapocalypseConsequencesPatcher.RollConsequenceChance(0.2, numberPurchased, nameof(CheckForAction_TrappedChests_Prefix).GetHash(), Game1.mine.mineLevel, (__instance.TileLocation.X * 877) + __instance.TileLocation.Y))
+                if (JojapocalypseConsequencesPatcher.RollConsequenceChance(0.2, numberPurchased, nameof(CheckForAction_TrappedChests_Prefix).GetHash(), Game1.mine.mineLevel, Game1.timeOfDay))
                 {
                     who.currentLocation.playSound("openChest");
                     if (__instance.synchronized.Value)

@@ -15,6 +15,8 @@ using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
 using System;
+using StardewValley.Quests;
+using Object = StardewValley.Object;
 
 namespace StardewArchipelago.Locations.Jojapocalypse
 {
@@ -45,7 +47,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             MineshaftConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // The elevator undergoes maintenance, Skull cavern treasures contain bombs
             SkillsConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Natural resources spawn less
             BuildingConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Buildings take longer to build
-            // Story Quests
+            QuestConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Help Wanteds get rejected sometimes
             ArcadeConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Arcade Machines timescale increases
             TravelingCartConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Sometimes she doesn't come to pelican town
             FishingConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Sometimes you catch trash instead of fish
@@ -59,7 +61,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             // Monstersanity should decrease combat prowess
             ShippingConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Your global profit margin reduces
             CraftingCookingConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Chance of failing crafts, chance of using extra unrelated items
-            // Booksanity should increase bookseller prices
+            BooksanityConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // You fail at reading books
             // Secretsanity should decrease secret note spawn chance
             // Movie should increase ticket and snack costs
             HatConsequences.Initialize(_logger, _modHelper, _archipelago, _jojaLocationChecker); // Hatsanity sometimes your hat falls off lmao
@@ -109,16 +111,26 @@ namespace StardewArchipelago.Locations.Jojapocalypse
             );
 
             _harmony.Patch(
+                original: AccessTools.Method(typeof(Object), "readBook"),
+                prefix: new HarmonyMethod(typeof(BooksanityConsequences), nameof(BooksanityConsequences.ReadBook_Booksanity_Prefix))
+            );
+
+            _harmony.Patch(
                 original: AccessTools.Method(typeof(Utility), nameof(Utility.getTreasureFromGeode)),
                 prefix: new HarmonyMethod(typeof(GeodeConsequences), nameof(GeodeConsequences.GetTreasureFromGeode_SometimesTrash_Prefix))
             );
-
-            PatchArcadeConsequences();
 
             _harmony.Patch(
                 original: AccessTools.Method(typeof(Building), nameof(Building.CreateInstanceFromId)),
                 postfix: new HarmonyMethod(typeof(BuildingConsequences), nameof(BuildingConsequences.CreateInstanceFromId_AddConstructionDays_Postfix))
             );
+
+            _harmony.Patch(
+                original: AccessTools.Method(typeof(Quest), nameof(Quest.questComplete)),
+                prefix: new HarmonyMethod(typeof(QuestConsequences), nameof(QuestConsequences.QuestComplete_SometimesRejected_Prefix))
+            );
+
+            PatchArcadeConsequences();
 
             _harmony.Patch(
                 original: AccessTools.Method(typeof(Farmer), nameof(Farmer.doneEating)),

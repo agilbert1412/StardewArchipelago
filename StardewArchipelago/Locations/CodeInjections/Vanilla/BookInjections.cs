@@ -343,7 +343,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             return 0;
         }
 
-        private static void PlayReadBookAnimation(Object book, GameLocation location)
+        public static void PlayReadBookAnimation(Object book, GameLocation location)
         {
             Game1.player.canMove = false;
             Game1.player.freezePause = 1030;
