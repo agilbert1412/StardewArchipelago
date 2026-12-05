@@ -181,25 +181,90 @@ namespace StardewArchipelago.Locations.Jojapocalypse
         {
             Game1.currentLocation.playShopPhoneNumberSounds("Jojamart");
             var timeInputNumber = 4950;
-            var timeOnHold = Utility.CreateDaySaveRandom().Next(1000, 30000);
+            var timeOnHold = GetTimeOnHold();
             Game1.player.freezePause = timeInputNumber + timeOnHold;
             DelayedAction.functionAfterDelay(() =>
             {
                 Game1.playSound("bigSelect");
 
-                var stayOnlineText = "Thank you for calling Jojamart! Please stay on the line, a representative will be with you shortly.";
-                DrawMorrisDialogue(nameof(stayOnlineText), stayOnlineText, () =>
+                if (timeOnHold < 2000)
                 {
-                    Game1.playSound(HOLD_MUSIC_CUE, out var cue);
+                    FinishHoldAndAnswerPhone();
+                }
+                else
+                {
+                    var stayOnlineText = "Thank you for calling Jojamart! Please stay on the line, a representative will be with you shortly.";
+                    DrawMorrisDialogue(nameof(stayOnlineText), stayOnlineText, () => { PutOnHold(timeOnHold); });
+                }
 
-                    DelayedAction.functionAfterDelay(() =>
-                    {
-                        cue.Stop(AudioStopOptions.Immediate);
-                        var purchasingText = "Thank you for calling Jojamart. What will you be purchasing today? Note that there is a delivery fee for phone purchases.";
-                        DrawMorrisDialogue(nameof(purchasingText), purchasingText, () => OpenJojapocalypseShop(1.5));
-                    }, timeOnHold);
-                });
             }, timeInputNumber);
+        }
+
+        private static void PutOnHold(int timeOnHold, ICue cue = null)
+        {
+            if (timeOnHold < 2000)
+            {
+                FinishHoldAndAnswerPhone(cue);
+                return;
+            }
+
+            cue?.Stop(AudioStopOptions.Immediate);
+            Game1.playSound(HOLD_MUSIC_CUE, out cue);
+
+            const int holdMusicDuration = 30000;
+
+            if (timeOnHold > holdMusicDuration)
+            {
+                DelayedAction.functionAfterDelay(() => { PutOnHold(timeOnHold - holdMusicDuration, cue); }, holdMusicDuration);
+            }
+            else
+            {
+                DelayedAction.functionAfterDelay(() => { FinishHoldAndAnswerPhone(cue); }, timeOnHold);
+            }
+
+        }
+
+        private static void FinishHoldAndAnswerPhone(ICue cue = null)
+        {
+            cue?.Stop(AudioStopOptions.Immediate);
+            var purchasingText = "Thank you for calling Jojamart. What will you be purchasing today? Note that there is a delivery fee for phone purchases.";
+            Game1.player.freezePause = 0;
+            DrawMorrisDialogue(nameof(purchasingText), purchasingText, () => OpenJojapocalypseShop(1.5));
+        }
+
+        private static int GetTimeOnHold()
+        {
+            var percentJoja = _jojaLocationChecker.GetPercentCheckedLocationsByJoja();
+            return GetTimeOnHold(percentJoja);
+        }
+
+        private static int GetTimeOnHold(double percentJoja)
+        {
+            var random = Utility.CreateDaySaveRandom();
+            return GetTimeOnHold(percentJoja, random);
+        }
+
+        public static int GetTimeOnHold(double percentJoja, Random random)
+        {
+            var lowerBoundStep = 200;
+            var upperBoundStep = 5000;
+
+            var percentPerExtraRoll = 0.2;
+            var percentPerLowerBoundIncrease = 0.05;
+            var percentPerUpperBoundIncrease = 0.05;
+            
+            var lowerBound = (int)Math.Round(Math.Max(0, percentJoja / percentPerLowerBoundIncrease) * lowerBoundStep); // 0s at 0%, 5s at 50%, 10s at 100%
+            var upperBound = (int)Math.Round(Math.Max(1, percentJoja / percentPerUpperBoundIncrease) * upperBoundStep); // 5s at 0%, 50s at 50%, 100s at 100%
+            var rolls = (int)Math.Round(Math.Max(1, percentJoja / percentPerExtraRoll));
+
+            var highestRoll = 0;
+            for (var i = 0; i < rolls; i++)
+            {
+                var roll = random.Next(lowerBound, upperBound);
+                highestRoll = Math.Max(highestRoll, roll);
+            }
+
+            return highestRoll;
         }
 
         private static void DrawMorrisDialogue(string dialogueKey, string dialogueText, Action actionAfterFinish = null)
