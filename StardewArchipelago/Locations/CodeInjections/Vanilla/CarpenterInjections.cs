@@ -156,10 +156,8 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
                 var houseUpgradeReceivedFromAP = _archipelago.GetAllReceivedItems()
                     .Where(x => x.ItemName == BUILDING_PROGRESSIVE_HOUSE).ToArray();
 
-                if (_archipelago.SlotData.StartWithout.HasFlag(StartWithout.House))
-                {
-                    houseUpgradeReceivedFromAP = houseUpgradeReceivedFromAP.Skip(1).ToArray();
-                }
+                // Skipping the first one, the actual house
+                houseUpgradeReceivedFromAP = houseUpgradeReceivedFromAP.Skip(1).ToArray();
 
                 var upgrade1Dialogue = Game1.parseText(Game1.content.LoadString("Strings\\Locations:ScienceHouse_Carpenter_UpgradeHouse1"));
                 var upgrade2Dialogue = Game1.parseText(Game1.content.LoadString("Strings\\Locations:ScienceHouse_Carpenter_UpgradeHouse2"));
@@ -200,11 +198,10 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
         {
 
             var receivedHouseUpgrades = _archipelago.GetReceivedItemCount(BUILDING_PROGRESSIVE_HOUSE);
-            if (_archipelago.SlotData.StartWithout.HasFlag(StartWithout.House))
-            {
-                // The first upgrade creates a free house but does not unlock an upgrade
-                receivedHouseUpgrades--;
-            }
+
+            // The first upgrade creates a free house but does not unlock an upgrade
+            receivedHouseUpgrades--;
+
             return receivedHouseUpgrades;
         }
 
