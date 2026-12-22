@@ -67,6 +67,9 @@ namespace StardewArchipelago.Items.Traps
         private const string TIRED = "Tired";
         private const string INJURY = "Injury";
         private const string REVERSE = "Reverse";
+        private const string ZELDA = "Zelda";
+        private const string SHORTS = "Shorts";
+        private const string ZOOM = "Zoom";
 
         private const string TRAPS = "Traps";
 
@@ -273,9 +276,9 @@ namespace StardewArchipelago.Items.Traps
             _traps.Add(INJURY, (executor) => executor.Injury());
             _traps.Add(REVERSE, (executor) => executor.ReverseControls());
 
-            //_traps.Add(ZELDA, (executor) => executor.NudgePlayerItems());
-            //_traps.Add(SHORTS, (executor) => executor.NudgePlayerItems());
-            //_traps.Add(ZOOM, (executor) => executor.NudgePlayerItems());
+            _traps.Add(ZELDA, (executor) => executor.QueueZeldaAnimations());
+            //_traps.Add(SHORTS, (executor) => executor.SpawnPurpleShorts());
+            //_traps.Add(ZOOM, (executor) => executor.MessUpZoom());
 
             var trapsTrapKeys = _traps.Keys.ToArray();
             _traps.Add(TRAPS, (_) => ExecuteTrapsTrap(trapsTrapKeys));

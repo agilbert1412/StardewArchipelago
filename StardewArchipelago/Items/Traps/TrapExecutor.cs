@@ -2264,8 +2264,24 @@ namespace StardewArchipelago.Items.Traps
         private async Task ChangeBindingsForAWhileAsync(Options originalBindings, Options newBindings, int millisecondsDuration)
         {
             Game1.options = newBindings;
-            await Task.Run(() => Thread.Sleep(millisecondsDuration));
+            const int interval = 100;
+            var remainingMilliseconds = millisecondsDuration;
+            while (remainingMilliseconds > 0)
+            {
+                await Task.Run(() => Thread.Sleep(interval));
+                remainingMilliseconds -= interval;
+                Game1.options = newBindings;
+            }
+
             Game1.options = originalBindings.DeepClone();
+        }
+
+        public void QueueZeldaAnimations()
+        {
+            //var millisecondsDuration = _difficultyBalancer.ReversedControlsDuration[_difficulty];
+            //var originalBindings = Game1.options.DeepClone();
+            //var newBindings = InvertBindings(Game1.options);
+            //ChangeBindingsForAWhile(originalBindings, newBindings, millisecondsDuration);
         }
     }
 }
