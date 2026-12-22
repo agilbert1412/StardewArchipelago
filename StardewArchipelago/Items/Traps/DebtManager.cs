@@ -232,6 +232,12 @@ namespace StardewArchipelago.Items.Traps
             Game1.chatBox.addMessage($"Thank you for financing with [50]oja Capital", JOJA_COLOR);
         }
 
+        public void PrintMessageForMultisleepLoan(int amount)
+        {
+            Game1.chatBox.addMessage($"You have been automatically credited a loan of {amount}g to get all the sleep you need", JOJA_COLOR);
+            Game1.chatBox.addMessage($"Thank you for trusting [50]oja Capital with your self-care needs", JOJA_COLOR);
+        }
+
         public int GetCurrentApprovedLoanAmount()
         {
             var maxAmount = MAX_LOAN_AMOUNT;

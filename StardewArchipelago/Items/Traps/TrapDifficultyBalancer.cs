@@ -583,11 +583,22 @@ namespace StardewArchipelago.Items.Traps
         {
             { TrapItemsDifficulty.NoTraps, 0 },
             { TrapItemsDifficulty.Easy, 500 },
-            { TrapItemsDifficulty.Medium, 5000 },
-            { TrapItemsDifficulty.Hard, 10000 },
-            { TrapItemsDifficulty.Hell, 30000 },
-            { TrapItemsDifficulty.Nightmare, 120000 },
-            { TrapItemsDifficulty.Eldritch, 300000 },
+            { TrapItemsDifficulty.Medium, 1000 * 5 },
+            { TrapItemsDifficulty.Hard, 1000 * 10 },
+            { TrapItemsDifficulty.Hell, 1000 * 30 },
+            { TrapItemsDifficulty.Nightmare, 1000 * 60 * 2 },
+            { TrapItemsDifficulty.Eldritch, 1000 * 60 * 5 },
+        };
+
+        public Dictionary<TrapItemsDifficulty, int> NumberOfZeldas = new()
+        {
+            { TrapItemsDifficulty.NoTraps, 0 },
+            { TrapItemsDifficulty.Easy, 1 },
+            { TrapItemsDifficulty.Medium, 2 },
+            { TrapItemsDifficulty.Hard, 3 },
+            { TrapItemsDifficulty.Hell, 4 },
+            { TrapItemsDifficulty.Nightmare, 8 },
+            { TrapItemsDifficulty.Eldritch, 16 },
         };
 
         public Dictionary<TrapItemsDifficulty, int> NumberOfTraps = new()

@@ -8,12 +8,14 @@ namespace StardewArchipelago.Serialization
         public int CurrentDebt { get; set; }
         public Dictionary<Buffs, int> CurrentBuffs { get; set; }
         public int DaysShunRemaining { get; set; }
+        public int ZeldaAnimationsRemaining { get; set; }
 
         public TrapsStateDto()
         {
             CurrentDebt = 0;
             CurrentBuffs = new Dictionary<Buffs, int>();
             DaysShunRemaining = 0;
+            ZeldaAnimationsRemaining = 0;
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System.Text;
+using Microsoft.Xna.Framework;
 using StardewArchipelago.GameModifications.Seasons;
 using StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles;
 using StardewValley;
@@ -70,5 +71,10 @@ namespace StardewArchipelago.GameModifications.MultiSleep
         }
 
         public abstract bool ShouldPromptForMultisleep();
+
+        public virtual bool IsTrap()
+        {
+            return false;
+        }
     }
 }

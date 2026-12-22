@@ -35,7 +35,9 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using StardewArchipelago.Textures;
 using xTile;
+using static StardewValley.FarmerSprite;
 using Inventory = StardewValley.Inventories.Inventory;
 using Object = StardewValley.Object;
 using Vector2 = Microsoft.Xna.Framework.Vector2;
@@ -949,7 +951,7 @@ namespace StardewArchipelago.Items.Traps
             var timeToSkip = (int)_difficultyBalancer.TimeFliesDurations[_difficulty];
             if (timeToSkip > 120)
             {
-                MultiSleepManager.SetDaysToSkip((timeToSkip / 120) - 1);
+                MultiSleepManager.SetDaysToSkip((timeToSkip / 120) - 1, true);
                 Game1.timeOfDay = 2800;
                 Game1.player.startToPassOut();
                 return;
@@ -1045,12 +1047,6 @@ namespace StardewArchipelago.Items.Traps
             }
 
             _activeSounds.Clear();
-        }
-
-        public void ForceNextMultisleep()
-        {
-            var daysToSkip = _difficultyBalancer.DepressionTrapDays[_difficulty];
-            MultiSleepManager.SetDaysToSkip(daysToSkip);
         }
 
         public void UngrowThings()
@@ -2263,14 +2259,14 @@ namespace StardewArchipelago.Items.Traps
 
         private async Task ChangeBindingsForAWhileAsync(Options originalBindings, Options newBindings, int millisecondsDuration)
         {
-            Game1.options = newBindings;
+            Game1.options = newBindings.DeepClone();
             const int interval = 100;
             var remainingMilliseconds = millisecondsDuration;
             while (remainingMilliseconds > 0)
             {
                 await Task.Run(() => Thread.Sleep(interval));
                 remainingMilliseconds -= interval;
-                Game1.options = newBindings;
+                Game1.options = newBindings.DeepClone();
             }
 
             Game1.options = originalBindings.DeepClone();
@@ -2278,10 +2274,44 @@ namespace StardewArchipelago.Items.Traps
 
         public void QueueZeldaAnimations()
         {
-            //var millisecondsDuration = _difficultyBalancer.ReversedControlsDuration[_difficulty];
-            //var originalBindings = Game1.options.DeepClone();
-            //var newBindings = InvertBindings(Game1.options);
-            //ChangeBindingsForAWhile(originalBindings, newBindings, millisecondsDuration);
+            var numberOfZeldas = _difficultyBalancer.NumberOfZeldas[_difficulty];
+            PlayTrapHoldUpAnimation();
+            _trapsState.ZeldaAnimationsRemaining += numberOfZeldas;
+        }
+
+        private void PlayTrapHoldUpAnimation()
+        {
+            var player = Game1.player;
+            player.completelyStopAnimatingOrDoingAction();
+            Game1.MusicDuckTimer = 2000f;
+            DelayedAction.playSoundAfterDelay("getNewSpecialItem", 750);
+            player.faceDirection(2);
+            player.freezePause = 4000;
+            var frame1 = new AnimationFrame(57, 0);
+            var frame2 = new AnimationFrame(57, 2500, false, false, who =>
+            {
+                var size = 24;
+                var sourceRect = new Rectangle(0, 0, size, size);
+                var position = who.Position + new Vector2(0f, -124f);
+                var texture = ArchipelagoTextures.GetArchipelagoLogo(size, "red");
+                var spriteForHoldingUp = new TemporaryAnimatedSprite(null, sourceRect, 2500f, 1, 0, position, false, false)
+                {
+                    motion = new Vector2(0.0f, -0.1f),
+                    scale = 64f / size,
+                    layerDepth = 1f
+                };
+                spriteForHoldingUp.texture = texture;
+                spriteForHoldingUp.textureName = texture.Name;
+                Game1.currentLocation.temporarySprites.Add(spriteForHoldingUp);
+            });
+            var frame3 = new AnimationFrame((int)(short)player.FarmerSprite.CurrentFrame, 500, false, false);
+            player.FarmerSprite.animateOnce(new[]
+            {
+                frame1,
+                frame2,
+                frame3,
+            });
+            player.canMove = false;
         }
     }
 }

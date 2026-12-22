@@ -338,7 +338,7 @@ namespace StardewArchipelago
             _locationsPatcher.ReplaceAllLocationsRewardsWithChecks();
             _itemPatcher.PatchApItems();
             _goalManager.InjectGoalMethods();
-            _multiSleepManager.InjectMultiSleepOption(_archipelago.SlotData);
+            _multiSleepManager.InjectMultiSleepOption(_archipelago.SlotData, State, _itemManager.TrapManager.TrapExecutor.DebtManager);
             SeasonsRandomizer.ChangeMailKeysBasedOnSeasonsToDaysElapsed();
             _modStateInitializer = new InitialModGameStateInitializer(_logger, _archipelago);
             Game1.chatBox?.addMessage($"Connected to Archipelago as {_archipelago.SlotData.SlotName}. Type !!help for client commands", Color.Green);

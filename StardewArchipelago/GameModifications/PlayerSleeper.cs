@@ -77,7 +77,7 @@ namespace StardewArchipelago.GameModifications
             argument = argument.Replace(" ", "").Replace(",", "").Replace("_", "").Replace("-", "");
             if (int.TryParse(argument, out var numberOfDays))
             {
-                MultiSleepManager.SetDaysToSkip(numberOfDays - 1);
+                MultiSleepManager.SetDaysToSkip(numberOfDays - 1, false);
                 return;
             }
 

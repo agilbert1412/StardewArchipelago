@@ -96,7 +96,7 @@ namespace StardewArchipelago.GameModifications
             NoHouseInjections.Initialize(logger, archipelago, state);
             VillagerExistenceInjections.Initialize(logger, modHelper, archipelago);
             GoldenClockInjections.Initialize(logger, archipelago);
-            ZeldaAnimationInjections.Initialize(logger, archipelago);
+            ZeldaAnimationInjections.Initialize(logger, archipelago, state.TrapsState);
             ItemTooltipInjections.Initialize(logger, modHelper, config, archipelago, locationChecker, nameSimplifier);
             BillboardInjections.Initialize(logger, modHelper, config, archipelago, locationChecker, friends);
             SpecialOrderBoardInjections.Initialize(logger, modHelper, archipelago, locationChecker);

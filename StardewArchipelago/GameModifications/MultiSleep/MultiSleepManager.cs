@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using HarmonyLib;
+﻿using HarmonyLib;
 using KaitoKid.ArchipelagoUtilities.Net.Constants;
 using KaitoKid.Utilities.Interfaces;
 using Microsoft.Xna.Framework;
@@ -13,9 +10,15 @@ using StardewArchipelago.Constants;
 using StardewArchipelago.GameModifications.CodeInjections;
 using StardewArchipelago.Locations.CodeInjections.Vanilla;
 using StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles;
+using StardewArchipelago.Locations.Jojapocalypse;
+using StardewArchipelago.Serialization;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using StardewArchipelago.Items.Traps;
 
 namespace StardewArchipelago.GameModifications.MultiSleep
 {
@@ -24,6 +27,8 @@ namespace StardewArchipelago.GameModifications.MultiSleep
         private static ILogger _logger;
         private static IModHelper _modHelper;
         private static StardewArchipelagoClient _archipelago;
+        private static ArchipelagoStateDto _state;
+        private static DebtManager _debtManager;
         private readonly Harmony _harmony;
 
         public static MultiSleepBehavior _currentMultiSleep;
@@ -55,9 +60,20 @@ namespace StardewArchipelago.GameModifications.MultiSleep
 
             if (Game1.player.Money < _multiSleepPrice)
             {
-                Game1.drawObjectDialogue($"Cannot afford to continue multisleeping. Cost: {_multiSleepPrice}g/day");
-                _currentMultiSleep = new DontMultiSleepBehavior();
-                return false;
+                if (_currentMultiSleep.IsTrap() || Game1.player.hasOrWillReceiveMail(JojaConstants.MEMBERSHIP_MAIL))
+                {
+                    var loan = _multiSleepPrice - Game1.player.Money;
+                    Game1.player.Money = 0;
+                    _state.TrapsState.CurrentDebt += loan;
+                    _debtManager.PrintMessageForMultisleepLoan(loan);
+                    _currentMultiSleep.KeepSleeping();
+                }
+                else
+                {
+                    Game1.drawObjectDialogue($"Cannot afford to continue multisleeping. Cost: {_multiSleepPrice}g/day");
+                    _currentMultiSleep = new DontMultiSleepBehavior();
+                    return false;
+                }
             }
 
             Game1.player.Money -= _multiSleepPrice;
@@ -65,8 +81,11 @@ namespace StardewArchipelago.GameModifications.MultiSleep
             return true;
         }
 
-        public void InjectMultiSleepOption(SlotData slotData)
+        public void InjectMultiSleepOption(SlotData slotData, ArchipelagoStateDto state, DebtManager debtManager)
         {
+            _state = state;
+            _debtManager = debtManager;
+
             var performTouchActionParameters = new[] { typeof(string[]), typeof(Vector2) };
             _harmony.Patch(
                 original: AccessTools.Method(typeof(GameLocation), nameof(GameLocation.performTouchAction), performTouchActionParameters),
@@ -288,13 +307,13 @@ namespace StardewArchipelago.GameModifications.MultiSleep
         public static void SleepMany(GameLocation instance, int numberOfDays)
         {
             var daysToSkip = numberOfDays - 1;
-            SetDaysToSkip(daysToSkip);
+            SetDaysToSkip(daysToSkip, false);
             StartSleep(instance);
         }
 
-        public static void SetDaysToSkip(int numDays)
+        public static void SetDaysToSkip(int numDays, bool trap)
         {
-            _currentMultiSleep = new MultiSleepDaysBehavior(numDays);
+            _currentMultiSleep = new MultiSleepDaysBehavior(numDays, trap);
         }
 
         private static void StartSleep(GameLocation instance)

@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework;
 using KaitoKid.ArchipelagoUtilities.Net.Client;
 using KaitoKid.ArchipelagoUtilities.Net.Constants;
 using KaitoKid.Utilities.Interfaces;
+using StardewArchipelago.Serialization;
 using StardewValley;
 
 namespace StardewArchipelago.GameModifications.CodeInjections
@@ -12,11 +13,13 @@ namespace StardewArchipelago.GameModifications.CodeInjections
     {
         private static ILogger _logger;
         private static ArchipelagoClient _archipelago;
+        private static TrapsStateDto _trapsState;
 
-        public static void Initialize(ILogger logger, ArchipelagoClient archipelago)
+        public static void Initialize(ILogger logger, ArchipelagoClient archipelago, TrapsStateDto trapsState)
         {
             _logger = logger;
             _archipelago = archipelago;
+            _trapsState = trapsState;
         }
 
         // public void holdUpItemThenMessage(Item item, int countAdded, bool showMessage = true)
@@ -52,12 +55,17 @@ namespace StardewArchipelago.GameModifications.CodeInjections
         {
             try
             {
-                if (!FoolManager.ShouldDoZeldaPrank())
+                if (_trapsState.ZeldaAnimationsRemaining > 0)
                 {
+                    DoTrapZeldaAnimation(__instance, item, true);
                     return;
                 }
 
-                DoPrankZeldaAnimation(__instance, item, true);
+                if (FoolManager.ShouldDoZeldaPrank())
+                {
+                    DoPrankZeldaAnimation(__instance, item, true);
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -71,12 +79,17 @@ namespace StardewArchipelago.GameModifications.CodeInjections
         {
             try
             {
-                if (!FoolManager.ShouldDoZeldaPrank())
+                if (_trapsState.ZeldaAnimationsRemaining > 0)
                 {
+                    DoTrapZeldaAnimation(__instance, item, true);
                     return;
                 }
 
-                DoPrankZeldaAnimation(__instance, item, true);
+                if (FoolManager.ShouldDoZeldaPrank())
+                {
+                    DoPrankZeldaAnimation(__instance, item, true);
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -91,6 +104,23 @@ namespace StardewArchipelago.GameModifications.CodeInjections
             {
                 return;
             }
+
+            DoZeldaAnimation(farmer, item, showMessage);
+
+            if (Game1.random.NextDouble() < 0.2)
+            {
+                Game1.chatBox.addMessage("April's Fool! use !!fool to disable", Color.Gold);
+            }
+        }
+
+        private static void DoTrapZeldaAnimation(Farmer farmer, Item item, bool showMessage)
+        {
+            _trapsState.ZeldaAnimationsRemaining--;
+            DoZeldaAnimation(farmer, item, showMessage);
+        }
+
+        private static void DoZeldaAnimation(Farmer farmer, Item item, bool showMessage)
+        {
 
             farmer.completelyStopAnimatingOrDoingAction();
             if (showMessage)
@@ -109,11 +139,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections
             });
             farmer.mostRecentlyGrabbedItem = item;
             farmer.canMove = false;
-
-            if (Game1.random.NextDouble() < 0.2)
-            {
-                Game1.chatBox.addMessage("April's Fool! use !!fool to disable", Color.Gold);
-            }
         }
     }
 }
