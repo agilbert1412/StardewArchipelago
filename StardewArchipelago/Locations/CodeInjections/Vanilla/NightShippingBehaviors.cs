@@ -40,9 +40,8 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
                     return;
                 }
 
-                _logger.LogInfo($"Currently attempting to check shipsanity locations for the current day");
                 var allShippedItems = GetAllItemsShippedToday();
-                _logger.LogInfo($"{allShippedItems.Count} items shipped");
+                _logger.LogDebug($"Currently attempting to check shipsanity locations for the current day: {allShippedItems.Count} items shipped");
                 CheckAllShipsanityLocations(allShippedItems);
             }
             catch (Exception ex)

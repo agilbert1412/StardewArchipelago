@@ -15,6 +15,7 @@ using StardewArchipelago.Items.Traps.Shuffle;
 using StardewArchipelago.Locations.CodeInjections.Vanilla;
 using StardewArchipelago.Serialization;
 using StardewArchipelago.Stardew;
+using StardewArchipelago.Textures;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -25,6 +26,7 @@ using StardewValley.GameData.MakeoverOutfits;
 using StardewValley.Internal;
 using StardewValley.Locations;
 using StardewValley.Menus;
+using StardewValley.Monsters;
 using StardewValley.Network;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
@@ -35,7 +37,6 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using StardewArchipelago.Textures;
 using xTile;
 using static StardewValley.FarmerSprite;
 using Inventory = StardewValley.Inventories.Inventory;
@@ -2312,6 +2313,96 @@ namespace StardewArchipelago.Items.Traps
                 frame3,
             });
             player.canMove = false;
+        }
+
+        public void SpawnPurpleShorts()
+        {
+            var numberOfShorts = _difficultyBalancer.NumberOfPurpleShorts[_difficulty];
+            PerformTrapManyTimes(numberOfShorts, 10, SpawnOnePurpleShorts, 5);
+        }
+
+        public bool SpawnOnePurpleShorts()
+        {
+            var map = Game1.player.currentLocation;
+            if (map is FarmHouse || Game1.player.isInBed.Value)
+            {
+                return false;
+            }
+
+            var tile = TileChooser.GetRandomTileInboundsOffScreen(map);
+            var flyingShorts = new Bat(tile, -789);
+            flyingShorts.focusedOnFarmers = true;
+            Game1.changeMusicTrack("none");
+            map.playSound("cursed_mannequin");
+            map.characters.Add(flyingShorts);
+            return true;
+        }
+
+        public void MessUpZoom()
+        {
+            var totalDuration = _difficultyBalancer.ZoomTotalDuration[_difficulty];
+            var switchAgainDelay = _difficultyBalancer.ZoomSwitchUpDelay[_difficulty];
+            var originalZoomLevel = Game1.options.desiredBaseZoomLevel;
+            ChangeZoomForAWhile(originalZoomLevel, totalDuration, switchAgainDelay);
+        }
+
+        public void ChangeZoomForAWhile(float originalZoomLevel, int totalDuration, int switchAgainDelay)
+        {
+            ChangeZoomForAWhileAsync(originalZoomLevel, totalDuration, switchAgainDelay).FireAndForget();
+        }
+
+        private async Task ChangeZoomForAWhileAsync(float originalZoomLevel, int totalDuration, int switchAgainDelay)
+        {
+            const int interval = 100;
+            var remainingMilliseconds = totalDuration;
+            var remainingMillisecondsUntilNextSwitch = switchAgainDelay;
+            var lowerBound = 0.75f;
+            var upperBound = 2.0f;
+            if (_difficulty >= TrapItemsDifficulty.Nightmare)
+            {
+                lowerBound = 0.6f;
+                upperBound = 3.0f;
+            }
+            else if (_difficulty >= TrapItemsDifficulty.Eldritch)
+            {
+                lowerBound = 0.4f;
+                upperBound = 5.0f;
+            }
+            var range = upperBound - lowerBound;
+
+            var currentZoomLevel = GetRandomZoomLevel(range, lowerBound);
+            SetZoomLevel(currentZoomLevel);
+
+            while (remainingMilliseconds > 0)
+            {
+                await Task.Run(() => Thread.Sleep(interval));
+                remainingMilliseconds -= interval;
+                remainingMillisecondsUntilNextSwitch -= interval;
+                if (remainingMillisecondsUntilNextSwitch <= 0)
+                {
+                    currentZoomLevel = GetRandomZoomLevel(range, lowerBound);
+                    remainingMillisecondsUntilNextSwitch = switchAgainDelay;
+                }
+                SetZoomLevel(currentZoomLevel);
+            }
+
+            Game1.options.desiredBaseZoomLevel = originalZoomLevel;
+        }
+
+        private static float GetRandomZoomLevel(float range, float lowerBound)
+        {
+            var newZoomLevel = (float)((Game1.random.NextDouble() * range) + lowerBound);
+            return newZoomLevel;
+        }
+
+        private static void SetZoomLevel(float zoomLevel)
+        {
+            if (Math.Abs(Game1.options.desiredBaseZoomLevel - zoomLevel) > 0.001)
+            {
+                Game1.options.desiredBaseZoomLevel = zoomLevel;
+                Game1.forceSnapOnNextViewportUpdate = true;
+                Game1.playSound("drumkit6");
+            }
         }
     }
 }

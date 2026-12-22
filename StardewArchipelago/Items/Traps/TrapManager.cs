@@ -277,8 +277,8 @@ namespace StardewArchipelago.Items.Traps
             _traps.Add(REVERSE, (executor) => executor.ReverseControls());
 
             _traps.Add(ZELDA, (executor) => executor.QueueZeldaAnimations());
-            //_traps.Add(SHORTS, (executor) => executor.SpawnPurpleShorts());
-            //_traps.Add(ZOOM, (executor) => executor.MessUpZoom());
+            _traps.Add(SHORTS, (executor) => executor.SpawnPurpleShorts());
+            _traps.Add(ZOOM, (executor) => executor.MessUpZoom());
 
             var trapsTrapKeys = _traps.Keys.ToArray();
             _traps.Add(TRAPS, (_) => ExecuteTrapsTrap(trapsTrapKeys));

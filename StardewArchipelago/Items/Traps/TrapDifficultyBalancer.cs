@@ -601,6 +601,39 @@ namespace StardewArchipelago.Items.Traps
             { TrapItemsDifficulty.Eldritch, 16 },
         };
 
+        public Dictionary<TrapItemsDifficulty, int> NumberOfPurpleShorts = new()
+        {
+            { TrapItemsDifficulty.NoTraps, 0 },
+            { TrapItemsDifficulty.Easy, 1 },
+            { TrapItemsDifficulty.Medium, 2 },
+            { TrapItemsDifficulty.Hard, 3 },
+            { TrapItemsDifficulty.Hell, 4 },
+            { TrapItemsDifficulty.Nightmare, 8 },
+            { TrapItemsDifficulty.Eldritch, 32 },
+        };
+
+        public Dictionary<TrapItemsDifficulty, int> ZoomTotalDuration = new()
+        {
+            { TrapItemsDifficulty.NoTraps, 0 },
+            { TrapItemsDifficulty.Easy, 1000 },
+            { TrapItemsDifficulty.Medium, 1000 * 5 },
+            { TrapItemsDifficulty.Hard, 1000 * 15 },
+            { TrapItemsDifficulty.Hell, 1000 * 30 },
+            { TrapItemsDifficulty.Nightmare, 1000 * 60 * 2 },
+            { TrapItemsDifficulty.Eldritch, 1000 * 60 * 5 },
+        };
+
+        public Dictionary<TrapItemsDifficulty, int> ZoomSwitchUpDelay = new()
+        {
+            { TrapItemsDifficulty.NoTraps, int.MaxValue },
+            { TrapItemsDifficulty.Easy, int.MaxValue },
+            { TrapItemsDifficulty.Medium, int.MaxValue },
+            { TrapItemsDifficulty.Hard, int.MaxValue },
+            { TrapItemsDifficulty.Hell, 1000 * 15 },
+            { TrapItemsDifficulty.Nightmare, 1000 * 15 },
+            { TrapItemsDifficulty.Eldritch, 1000 * 10 },
+        };
+
         public Dictionary<TrapItemsDifficulty, int> NumberOfTraps = new()
         {
             { TrapItemsDifficulty.NoTraps, 0 },
