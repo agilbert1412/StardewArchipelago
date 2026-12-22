@@ -23,16 +23,18 @@ namespace StardewArchipelago.Items.Traps
         private static ILogger _logger;
         private readonly IModHelper _helper;
         private static StardewArchipelagoClient _archipelago;
+        private readonly TrapItemsDifficulty _difficulty;
         private Dictionary<Object, NetMutex> _objectMutexes;
         private Dictionary<Building, NetMutex> _buildingMutexes;
         //private Dictionary<Object, NetVector2> _objectKickStartTiles;
         //private Dictionary<Object, Vector2?> _objectLocalKickStartTiles;
 
-        public ObjectNudger(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago)
+        public ObjectNudger(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago, TrapItemsDifficulty difficulty)
         {
             _logger = logger;
             _helper = helper;
             _archipelago = archipelago;
+            _difficulty = difficulty;
             _objectMutexes = new Dictionary<Object, NetMutex>();
             _buildingMutexes = new Dictionary<Building, NetMutex>();
         }
@@ -96,7 +98,7 @@ namespace StardewArchipelago.Items.Traps
 
         private void TryOtherObject(Object gameObject, Random random, double baseNudgeChance)
         {
-            if (gameObject is Chest || _archipelago.SlotData.TrapItemsDifficulty < TrapItemsDifficulty.Nightmare)
+            if (gameObject is Chest || _difficulty < TrapItemsDifficulty.Nightmare)
             {
                 return;
             }
@@ -230,7 +232,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void NudgeBuildings(double baseNudgeChance)
         {
-            if (_archipelago.SlotData.TrapItemsDifficulty < TrapItemsDifficulty.Nightmare)
+            if (_difficulty < TrapItemsDifficulty.Nightmare)
             {
                 return;
             }

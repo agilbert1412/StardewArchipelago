@@ -56,7 +56,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                     message += "Even with these bundles?^";
                     anyHardSetting = true;
                 }
-                if (_archipelago.SlotData.TrapItemsDifficulty == TrapItemsDifficulty.Nightmare)
+                if (_archipelago.SlotData.TrapItemsDifficulty >= TrapItemsDifficulty.Nightmare)
                 {
                     message += "Even with these traps??^";
                     anyHardSetting = true;

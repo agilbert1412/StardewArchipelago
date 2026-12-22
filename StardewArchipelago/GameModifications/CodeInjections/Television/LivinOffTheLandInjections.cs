@@ -201,7 +201,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
 
         private static bool HasHardTraps()
         {
-            return _archipelago.SlotData.TrapItemsDifficulty is TrapItemsDifficulty.Hard or TrapItemsDifficulty.Hell or TrapItemsDifficulty.Nightmare;
+            return _archipelago.SlotData.TrapItemsDifficulty >= TrapItemsDifficulty.Hard;
         }
 
         private static bool HasJuna()

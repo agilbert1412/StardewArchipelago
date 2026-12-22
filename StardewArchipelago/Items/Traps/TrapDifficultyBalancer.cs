@@ -90,9 +90,9 @@ namespace StardewArchipelago.Items.Traps
             { TrapItemsDifficulty.Easy, CrowTargets.Farm },
             { TrapItemsDifficulty.Medium, CrowTargets.Outside },
             { TrapItemsDifficulty.Hard, CrowTargets.Outside },
-            { TrapItemsDifficulty.Hell, CrowTargets.Everywhere },
-            { TrapItemsDifficulty.Nightmare, CrowTargets.Everywhere },
-            { TrapItemsDifficulty.Eldritch, CrowTargets.Everywhere },
+            { TrapItemsDifficulty.Hell, CrowTargets.EveryMap },
+            { TrapItemsDifficulty.Nightmare, CrowTargets.EveryMap },
+            { TrapItemsDifficulty.Eldritch, CrowTargets.EveryMapAndInventories },
         };
 
         public Dictionary<TrapItemsDifficulty, double> ScarecrowEfficiency = new()
@@ -606,7 +606,8 @@ namespace StardewArchipelago.Items.Traps
         None,
         Farm,
         Outside,
-        Everywhere,
+        EveryMap,
+        EveryMapAndInventories,
     }
 
     public enum ShuffleTarget

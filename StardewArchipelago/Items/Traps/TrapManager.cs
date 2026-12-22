@@ -267,6 +267,11 @@ namespace StardewArchipelago.Items.Traps
             _traps.Add(TIRED, TrapExecutor.Tired);
             _traps.Add(INJURY, TrapExecutor.Injury);
             _traps.Add(REVERSE, TrapExecutor.ReverseControls);
+            
+            //_traps.Add(ZELDA, TrapExecutor.NudgePlayerItems);
+            //_traps.Add(SHORTS, TrapExecutor.NudgePlayerItems);
+            //_traps.Add(ZOOM, TrapExecutor.NudgePlayerItems);
+            //_traps.Add(TRAPS, TrapExecutor.NudgePlayerItems);
 
             RegisterTrapsWithTrapSuffix();
             RegisterTrapsWithDifferentSpace();

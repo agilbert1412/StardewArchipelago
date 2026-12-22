@@ -9,6 +9,7 @@ using StardewArchipelago.Archipelago;
 using StardewArchipelago.Archipelago.Gifting;
 using StardewArchipelago.Archipelago.SlotData.SlotEnums;
 using StardewArchipelago.Constants.Vanilla;
+using StardewArchipelago.GameModifications.CodeInjections;
 using StardewArchipelago.GameModifications.MultiSleep;
 using StardewArchipelago.Items.Traps.Shuffle;
 using StardewArchipelago.Locations.CodeInjections.Vanilla;
@@ -34,7 +35,8 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using StardewArchipelago.GameModifications.CodeInjections;
+using xTile;
+using Inventory = StardewValley.Inventories.Inventory;
 using Object = StardewValley.Object;
 using Vector2 = Microsoft.Xna.Framework.Vector2;
 
@@ -47,6 +49,7 @@ namespace StardewArchipelago.Items.Traps
         private static StardewArchipelagoClient _archipelago;
         private static ArchipelagoStateDto _archipelagoState;
         private static TrapsStateDto _trapsState;
+        private readonly TrapItemsDifficulty _difficulty;
         public static TrapDifficultyBalancer _difficultyBalancer;
 
         public readonly DebtManager DebtManager;
@@ -63,13 +66,19 @@ namespace StardewArchipelago.Items.Traps
         private readonly string[] _availableSoundCues;
         private List<ICue> _activeSounds;
 
-        public TrapExecutor(ILogger logger, IModHelper modHelper, StardewArchipelagoClient archipelago, IGiftHandler giftHandler, ArchipelagoStateDto state)
+        public TrapExecutor(ILogger logger, IModHelper modHelper, StardewArchipelagoClient archipelago, IGiftHandler giftHandler, ArchipelagoStateDto state) :
+            this(logger, modHelper, archipelago, giftHandler, state, archipelago.SlotData.TrapItemsDifficulty)
+        {
+        }
+
+        public TrapExecutor(ILogger logger, IModHelper modHelper, StardewArchipelagoClient archipelago, IGiftHandler giftHandler, ArchipelagoStateDto state, TrapItemsDifficulty difficulty)
         {
             _logger = logger;
             _helper = modHelper;
             _archipelago = archipelago;
             _archipelagoState = state;
             _trapsState = state.TrapsState;
+            _difficulty = difficulty;
             _difficultyBalancer = new TrapDifficultyBalancer();
             DebtManager = new DebtManager(logger, archipelago, _difficultyBalancer, _trapsState);
             BombSpawner = new BombSpawner(_helper);
@@ -80,7 +89,7 @@ namespace StardewArchipelago.Items.Traps
             DebrisSpawner = new DebrisSpawner(_logger);
             InventoryShuffler = new InventoryShuffler(_logger, giftHandler);
             DebuffApplier = new BuffApplier(_trapsState);
-            Nudger = new ObjectNudger(_logger, _helper, _archipelago);
+            Nudger = new ObjectNudger(_logger, _helper, _archipelago, _difficulty);
             _outfitChanger = new OutfitChanger(_logger, _helper);
             _activeSounds = new List<ICue>();
 
@@ -161,7 +170,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void AddFrozenDebuff()
         {
-            var duration = _difficultyBalancer.FrozenDebuffDurations[_archipelago.SlotData.TrapItemsDifficulty];
+            var duration = _difficultyBalancer.FrozenDebuffDurations[_difficulty];
             DebuffApplier.AddBuff(Buffs.Frozen, duration);
         }
 
@@ -187,27 +196,26 @@ namespace StardewArchipelago.Items.Traps
 
         private void AddDebuff(Buffs whichBuff)
         {
-            var duration = _difficultyBalancer.DefaultDebuffDurations[_archipelago.SlotData.TrapItemsDifficulty];
+            var duration = _difficultyBalancer.DefaultDebuffDurations[_difficulty];
             DebuffApplier.AddBuff(whichBuff, duration);
         }
 
         public void CreateDebris()
         {
-            var amountOfDebris = _difficultyBalancer.AmountOfDebris[_archipelago.SlotData.TrapItemsDifficulty];
+            var amountOfDebris = _difficultyBalancer.AmountOfDebris[_difficulty];
             DebrisSpawner.CreateDebris(amountOfDebris);
         }
 
         public void GrowTrees()
         {
-            var amountOfTrees = _difficultyBalancer.AmountOfTrees[_archipelago.SlotData.TrapItemsDifficulty];
+            var amountOfTrees = _difficultyBalancer.AmountOfTrees[_difficulty];
             DebrisSpawner.CreateTrees(amountOfTrees);
         }
 
         public void TeleportRandomly()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var destination = _difficultyBalancer.TeleportDestinations[difficulty];
-            var numberOfTeleports = _difficultyBalancer.NumberOfTeleports[difficulty];
+            var destination = _difficultyBalancer.TeleportDestinations[_difficulty];
+            var numberOfTeleports = _difficultyBalancer.NumberOfTeleports[_difficulty];
             TeleportRandomly(destination, numberOfTeleports);
         }
 
@@ -334,8 +342,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void ChargeTaxes()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var taxRate = _difficultyBalancer.TaxRates[difficulty];
+            var taxRate = _difficultyBalancer.TaxRates[_difficulty];
             var player = Game1.player;
             var currentMoney = player.Money;
             var tax = (int)(currentMoney * taxRate);
@@ -347,9 +354,9 @@ namespace StardewArchipelago.Items.Traps
                 _trapsState.CurrentDebt += debt;
             }
             Game1.player.addUnearnedMoney(tax * -1);
-            if (difficulty >= TrapItemsDifficulty.Nightmare)
+            if (_difficulty >= TrapItemsDifficulty.Nightmare)
             {
-                RemoveTaxTrapFromBankAsync(difficulty).FireAndForget();
+                RemoveTaxTrapFromBankAsync(_difficulty).FireAndForget();
             }
         }
 
@@ -387,13 +394,12 @@ namespace StardewArchipelago.Items.Traps
 
         private void DoFireEffect(UpdateTickedEventArgs e, Farmer farmer)
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            if (difficulty < TrapItemsDifficulty.Hell)
+            if (_difficulty < TrapItemsDifficulty.Hell)
             {
                 return;
             }
 
-            var delay = difficulty switch
+            var delay = _difficulty switch
             {
                 TrapItemsDifficulty.Hell => 10,
                 TrapItemsDifficulty.Nightmare => 5,
@@ -411,7 +417,7 @@ namespace StardewArchipelago.Items.Traps
                 return;
             }
 
-            var distanceRange = difficulty switch
+            var distanceRange = _difficulty switch
             {
                 TrapItemsDifficulty.Hell => 32,
                 TrapItemsDifficulty.Nightmare => 128,
@@ -419,7 +425,7 @@ namespace StardewArchipelago.Items.Traps
                 _ => 0,
             };
 
-            var scaleRange = difficulty switch
+            var scaleRange = _difficulty switch
             {
                 TrapItemsDifficulty.Hell => 1,
                 TrapItemsDifficulty.Nightmare => 2,
@@ -427,7 +433,7 @@ namespace StardewArchipelago.Items.Traps
                 _ => 0,
             };
 
-            var animationIntervalRange = difficulty switch
+            var animationIntervalRange = _difficulty switch
             {
                 TrapItemsDifficulty.Hell => 5,
                 TrapItemsDifficulty.Nightmare => 15,
@@ -435,7 +441,7 @@ namespace StardewArchipelago.Items.Traps
                 _ => 0,
             };
 
-            var numberOfLoopsRange = difficulty switch
+            var numberOfLoopsRange = _difficulty switch
             {
                 TrapItemsDifficulty.Hell => 1,
                 TrapItemsDifficulty.Nightmare => 2,
@@ -454,14 +460,14 @@ namespace StardewArchipelago.Items.Traps
 
         public void SendCrows()
         {
-            var crowRate = _difficultyBalancer.CrowAttackRate[_archipelago.SlotData.TrapItemsDifficulty];
-            var crowTargets = _difficultyBalancer.CrowValidTargets[_archipelago.SlotData.TrapItemsDifficulty];
+            var crowRate = _difficultyBalancer.CrowAttackRate[_difficulty];
+            var crowTargets = _difficultyBalancer.CrowValidTargets[_difficulty];
             if (crowTargets == CrowTargets.None)
             {
                 return;
             }
 
-            var scarecrowEfficiency = _difficultyBalancer.ScarecrowEfficiency[_archipelago.SlotData.TrapItemsDifficulty];
+            var scarecrowEfficiency = _difficultyBalancer.ScarecrowEfficiency[_difficulty];
 
             if (crowTargets == CrowTargets.Farm)
             {
@@ -488,6 +494,15 @@ namespace StardewArchipelago.Items.Traps
             {
                 SendCrowsForLocation(gameLocation, crowRate, scarecrowEfficiency);
             }
+
+            if (crowTargets < CrowTargets.EveryMapAndInventories)
+            {
+                return;
+            }
+
+            var cropsData = DataLoader.Crops(Game1.content);
+            var cropsIds = cropsData.Select(x => QualifiedItemIds.QualifiedObjectId(x.Value.HarvestItemId)).ToHashSet();
+            Utility.ForEachItemContext((in ForEachItemContext x) => SendCrowForInventoryItem(cropsIds, scarecrowEfficiency, in x));
         }
 
         private static void SendCrowsForLocation(GameLocation map, double crowRate, double scarecrowEfficiency)
@@ -516,6 +531,11 @@ namespace StardewArchipelago.Items.Traps
         private static bool IsCropDefended(GameLocation map, List<Vector2> scarecrowPositions, Vector2 cropPosition, double scarecrowEfficiency)
         {
             var defendingScarecrows = GetCropDefense(map, scarecrowPositions, cropPosition);
+            return IsCropDefended(scarecrowEfficiency, defendingScarecrows);
+        }
+
+        private static bool IsCropDefended(double scarecrowEfficiency, int defendingScarecrows)
+        {
             for (var i = 0; i < defendingScarecrows; i++)
             {
                 if (Game1.random.NextDouble() < scarecrowEfficiency)
@@ -579,33 +599,69 @@ namespace StardewArchipelago.Items.Traps
             return numberOfDefendingScarecrows;
         }
 
+        private bool SendCrowForInventoryItem(HashSet<string> cropsIds, double scarecrowEfficiency, in ForEachItemContext context)
+        {
+            if (context.Item is not Object contextObject)
+            {
+                return true;
+            }
+
+            if (!cropsIds.Contains(contextObject.QualifiedItemId))
+            {
+                return true;
+            }
+
+            var path = context.GetPath();
+            var map = path.OfType<GameLocation>().LastOrDefault();
+            var chest = path.OfType<Chest>().LastOrDefault();
+            var inventory = path.OfType<Inventory>().LastOrDefault();
+
+            if (map is null || chest is null || inventory is null)
+            {
+                return true;
+            }
+
+            // Scarecrows are 4x as effective in chests, 8x if it's deluxe
+            var numberOfScarecrows = inventory.Sum(x => (x is Object xObject && xObject.IsScarecrow())
+                ? xObject.Stack * (xObject.Name.StartsWith("Deluxe") ? 8 : 4)
+                : 0);
+
+            if (IsCropDefended(scarecrowEfficiency, numberOfScarecrows))
+            {
+                return true;
+            }
+
+            context.RemoveItem();
+            map.critters.Add(new Crow((int)chest.TileLocation.X, (int)chest.TileLocation.Y));
+            return true;
+        }
+
         public void SpawnMonsters()
         {
-            var numberMonsters = _difficultyBalancer.NumberOfMonsters[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberMonsters = _difficultyBalancer.NumberOfMonsters[_difficulty];
             for (var i = 0; i < numberMonsters; i++)
             {
-                MonsterSpawner.SpawnOneMonster(Game1.player.currentLocation, _archipelago.SlotData.TrapItemsDifficulty);
+                MonsterSpawner.SpawnOneMonster(Game1.player.currentLocation, _difficulty);
             }
         }
 
         public void SpawnSuperMonsters()
         {
-            var numberMonsters = _difficultyBalancer.NumberOfSuperMonsters[_archipelago.SlotData.TrapItemsDifficulty];
-            var monsterPower = _difficultyBalancer.SuperMonsterStrength[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberMonsters = _difficultyBalancer.NumberOfSuperMonsters[_difficulty];
+            var monsterPower = _difficultyBalancer.SuperMonsterStrength[_difficulty];
             for (var i = 0; i < numberMonsters; i++)
             {
-                MonsterSpawner.SpawnOneBoostedMonster(Game1.player.currentLocation, _archipelago.SlotData.TrapItemsDifficulty, monsterPower);
+                MonsterSpawner.SpawnOneBoostedMonster(Game1.player.currentLocation, _difficulty, monsterPower);
             }
         }
 
         public void ShuffleInventory()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var targets = _difficultyBalancer.ShuffleTargets[difficulty];
-            var rate = _difficultyBalancer.ShuffleRate[difficulty];
-            var rateToFriends = _difficultyBalancer.ShuffleRateToFriends[difficulty];
+            var targets = _difficultyBalancer.ShuffleTargets[_difficulty];
+            var rate = _difficultyBalancer.ShuffleRate[_difficulty];
+            var rateToFriends = _difficultyBalancer.ShuffleRateToFriends[_difficulty];
             InventoryShuffler.ShuffleInventories(targets, rate, rateToFriends);
-            var extraSwaps = _difficultyBalancer.ExtraSwapsAfterShuffle[difficulty];
+            var extraSwaps = _difficultyBalancer.ExtraSwapsAfterShuffle[_difficulty];
             if (extraSwaps > 0)
             {
                 InventoryShuffler.InitiateExtraSwaps(this, extraSwaps);
@@ -615,8 +671,8 @@ namespace StardewArchipelago.Items.Traps
         public void BecomePariah()
         {
             var player = Game1.player;
-            var friendshipLoss = _difficultyBalancer.PariahFriendshipLoss[_archipelago.SlotData.TrapItemsDifficulty];
-            var shunningDays = _difficultyBalancer.PariahShunningDays[_archipelago.SlotData.TrapItemsDifficulty];
+            var friendshipLoss = _difficultyBalancer.PariahFriendshipLoss[_difficulty];
+            var shunningDays = _difficultyBalancer.PariahShunningDays[_difficulty];
             foreach (var name in player.friendshipData.Keys)
             {
                 var npc = Game1.getCharacterFromName(name) ?? Game1.getCharacterFromName<Child>(name, false);
@@ -757,8 +813,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void PerformDroughtTrap()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var droughtTargets = _difficultyBalancer.DroughtTargets[difficulty];
+            var droughtTargets = _difficultyBalancer.DroughtTargets[_difficulty];
             var hoeDirts = GetAllHoeDirt(droughtTargets);
             foreach (var hoeDirt in hoeDirts)
             {
@@ -780,7 +835,7 @@ namespace StardewArchipelago.Items.Traps
 
             if (droughtTargets == DroughtTarget.All)
             {
-                DryFishPonds(difficulty);
+                DryFishPonds(_difficulty);
             }
         }
 
@@ -883,7 +938,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void SkipTimeForward()
         {
-            var timeToSkip = (int)_difficultyBalancer.TimeFliesDurations[_archipelago.SlotData.TrapItemsDifficulty];
+            var timeToSkip = (int)_difficultyBalancer.TimeFliesDurations[_difficulty];
             if (timeToSkip > 120)
             {
                 MultiSleepManager.SetDaysToSkip((timeToSkip / 120) - 1);
@@ -900,7 +955,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void SpawnTemporaryBabies()
         {
-            var numberBabies = _difficultyBalancer.NumberOfBabies[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberBabies = _difficultyBalancer.NumberOfBabies[_difficulty];
             for (var i = 0; i < numberBabies; i++)
             {
                 BabyBirther.SpawnTemporaryBaby(i);
@@ -909,19 +964,19 @@ namespace StardewArchipelago.Items.Traps
 
         public void PlayMeows()
         {
-            var numberOfMeows = _difficultyBalancer.MeowBarkNumber[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberOfMeows = _difficultyBalancer.MeowBarkNumber[_difficulty];
             PerformTrapManyTimes(numberOfMeows, 2, () => PlaySound("cat"), 1, StopAllSounds);
         }
 
         public void PlayBarks()
         {
-            var numberOfBarks = _difficultyBalancer.MeowBarkNumber[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberOfBarks = _difficultyBalancer.MeowBarkNumber[_difficulty];
             PerformTrapManyTimes(numberOfBarks, 2, () => PlaySound("dog_bark"), 1, StopAllSounds);
         }
 
         public void PlayNoises()
         {
-            var numberOfNoises = _difficultyBalancer.NoiseNumber[_archipelago.SlotData.TrapItemsDifficulty];
+            var numberOfNoises = _difficultyBalancer.NoiseNumber[_difficulty];
             PerformTrapManyTimes(numberOfNoises, 2, () => PlaySound("random"), 1, StopAllSounds);
         }
 
@@ -933,7 +988,7 @@ namespace StardewArchipelago.Items.Traps
 
         private (int?, int?) GetPitchBounds()
         {
-            if (_archipelago.SlotData.TrapItemsDifficulty == TrapItemsDifficulty.Eldritch)
+            if (_difficulty == TrapItemsDifficulty.Eldritch)
             {
                 return (20, 3500);
             }
@@ -972,10 +1027,9 @@ namespace StardewArchipelago.Items.Traps
                 return;
             }
 
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            if (difficulty < TrapItemsDifficulty.Nightmare)
+            if (_difficulty < TrapItemsDifficulty.Nightmare)
             {
-                var stopOptions = difficulty <= TrapItemsDifficulty.Hard ? AudioStopOptions.Immediate : AudioStopOptions.AsAuthored;
+                var stopOptions = _difficulty <= TrapItemsDifficulty.Hard ? AudioStopOptions.Immediate : AudioStopOptions.AsAuthored;
                 foreach (var activeSound in _activeSounds)
                 {
                     activeSound?.Stop(stopOptions);
@@ -987,7 +1041,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void ForceNextMultisleep()
         {
-            var daysToSkip = _difficultyBalancer.DepressionTrapDays[_archipelago.SlotData.TrapItemsDifficulty];
+            var daysToSkip = _difficultyBalancer.DepressionTrapDays[_difficulty];
             MultiSleepManager.SetDaysToSkip(daysToSkip);
         }
 
@@ -1000,7 +1054,7 @@ namespace StardewArchipelago.Items.Traps
 
         private void UngrowCrops()
         {
-            var ungrowthDays = _difficultyBalancer.UngrowthDays[_archipelago.SlotData.TrapItemsDifficulty];
+            var ungrowthDays = _difficultyBalancer.UngrowthDays[_difficulty];
             var hoeDirts = GetAllHoeDirt(DroughtTarget.CropsIncludingInside);
             foreach (var hoeDirt in hoeDirts)
             {
@@ -1010,7 +1064,7 @@ namespace StardewArchipelago.Items.Traps
 
         private void UngrowFruitTrees()
         {
-            var treeUngrowthDays = _difficultyBalancer.TreeUngrowthDays[_archipelago.SlotData.TrapItemsDifficulty];
+            var treeUngrowthDays = _difficultyBalancer.TreeUngrowthDays[_difficulty];
             var fruitTrees = GetAllFruitTrees();
             foreach (var fruitTree in fruitTrees)
             {
@@ -1020,7 +1074,7 @@ namespace StardewArchipelago.Items.Traps
 
         private void UngrowItems()
         {
-            if (_archipelago.SlotData.TrapItemsDifficulty >= TrapItemsDifficulty.Eldritch)
+            if (_difficulty >= TrapItemsDifficulty.Eldritch)
             {
                 var cropsData = DataLoader.Crops(Game1.content);
                 var cropsToSeedMap = cropsData.ToDictionary(x => QualifiedItemIds.QualifiedObjectId(x.Value.HarvestItemId), x => QualifiedItemIds.QualifiedObjectId(x.Key));
@@ -1258,13 +1312,13 @@ namespace StardewArchipelago.Items.Traps
 
         public void Explode()
         {
-            var explosionRadius = _difficultyBalancer.ExplosionSize[_archipelago.SlotData.TrapItemsDifficulty];
+            var explosionRadius = _difficultyBalancer.ExplosionSize[_difficulty];
             BombSpawner.SpawnBomb(explosionRadius);
         }
 
         public void NudgePlayerItems()
         {
-            var baseNudgeChance = _difficultyBalancer.NudgeChance[_archipelago.SlotData.TrapItemsDifficulty];
+            var baseNudgeChance = _difficultyBalancer.NudgeChance[_difficulty];
 
             Nudger.NudgeObjectsEverywhere(baseNudgeChance);
             Nudger.NudgeBuildings(baseNudgeChance);
@@ -1272,10 +1326,9 @@ namespace StardewArchipelago.Items.Traps
 
         public void Butterfingers()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var targets = _difficultyBalancer.ButterfingersTargets[difficulty];
-            var rate = _difficultyBalancer.ButterfingersRate[difficulty];
-            var extraDrops = _difficultyBalancer.ButterfingersExtraDrops[difficulty];
+            var targets = _difficultyBalancer.ButterfingersTargets[_difficulty];
+            var rate = _difficultyBalancer.ButterfingersRate[_difficulty];
+            var extraDrops = _difficultyBalancer.ButterfingersExtraDrops[_difficulty];
 
             Butterfingers(targets, rate);
             if (extraDrops > 0)
@@ -1407,10 +1460,9 @@ namespace StardewArchipelago.Items.Traps
 
         public void SellItems()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var sellCap = _difficultyBalancer.SellNumberCap[difficulty];
-            var rate = _difficultyBalancer.SellRate[difficulty];
-            var sellPriceMultiplier = _difficultyBalancer.SellMultiplier[difficulty];
+            var sellCap = _difficultyBalancer.SellNumberCap[_difficulty];
+            var rate = _difficultyBalancer.SellRate[_difficulty];
+            var sellPriceMultiplier = _difficultyBalancer.SellMultiplier[_difficulty];
 
             SellItems(rate, sellCap, sellPriceMultiplier);
         }
@@ -1494,8 +1546,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void EncumberPlayer()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var amountOfTrash = _difficultyBalancer.EncumberAmount[difficulty];
+            var amountOfTrash = _difficultyBalancer.EncumberAmount[_difficulty];
             var trashRemaining = amountOfTrash;
             for (var i = 0; i < Game1.player.MaxItems; i++)
             {
@@ -1551,8 +1602,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void SpoilItems()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var spoilsRemaining = _difficultyBalancer.SpoilsNumber[difficulty];
+            var spoilsRemaining = _difficultyBalancer.SpoilsNumber[_difficulty];
 
             var allItemsWithQuality = new List<Item>();
             Utility.ForEachItem(item =>
@@ -1586,24 +1636,22 @@ namespace StardewArchipelago.Items.Traps
 
         public void SpawnInvisibleCows()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var amount = _difficultyBalancer.NumberOfCows[difficulty];
+            var amount = _difficultyBalancer.NumberOfCows[_difficulty];
             CowSpawner.SpawnManyInvisibleCows(amount);
         }
 
         public void ChangeWeather()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
             var validWeathers = new List<string> { "Sun", "Rain", "Wind", "Snow" };
-            if (difficulty >= TrapItemsDifficulty.Medium)
+            if (_difficulty >= TrapItemsDifficulty.Medium)
             {
                 validWeathers.Add("Storm");
             }
-            if (difficulty >= TrapItemsDifficulty.Hard)
+            if (_difficulty >= TrapItemsDifficulty.Hard)
             {
                 validWeathers.Add("GreenRain");
             }
-            if (difficulty >= TrapItemsDifficulty.Nightmare)
+            if (_difficulty >= TrapItemsDifficulty.Nightmare)
             {
                 validWeathers.Add("Festival");
                 validWeathers.Add("Wedding");
@@ -1648,8 +1696,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void CatchFish()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var numberFish = _difficultyBalancer.NumberOfFish[difficulty];
+            var numberFish = _difficultyBalancer.NumberOfFish[_difficulty];
             PerformTrapManyTimes(numberFish, 10, () =>
             {
                 if (CanFishRightNow())
@@ -1819,8 +1866,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void OpenMenus()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var numberOfMenus = _difficultyBalancer.NumberOfMenus[difficulty];
+            var numberOfMenus = _difficultyBalancer.NumberOfMenus[_difficulty];
             PerformTrapManyTimes(numberOfMenus, 3, OpenMenuOnce, 2);
         }
 
@@ -1876,8 +1922,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void PerformEmotes()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var numberOfEmotes = _difficultyBalancer.NumberOfEmotes[difficulty];
+            var numberOfEmotes = _difficultyBalancer.NumberOfEmotes[_difficulty];
             PerformTrapManyTimes(numberOfEmotes, 3, PerformOneEmote, 1);
         }
 
@@ -1898,8 +1943,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void PerformMakeover()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var makeoverTargets = _difficultyBalancer.MakeoverTargets[difficulty];
+            var makeoverTargets = _difficultyBalancer.MakeoverTargets[_difficulty];
 
             MakeoverOutfit makeoverOutfit = null;
             if (makeoverTargets.HasFlag(MakeoverTargets.FollowTheme))
@@ -1956,8 +2000,7 @@ namespace StardewArchipelago.Items.Traps
 
         private void ReduceExperience()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var percentToLose = _difficultyBalancer.ExperiencePercentToLose[difficulty];
+            var percentToLose = _difficultyBalancer.ExperiencePercentToLose[_difficulty];
             var currentXp = GetCurrentXp();
             var totalXp = GetTotalXp(currentXp);
             var xpToLose = (int)Math.Max(0, Math.Round(totalXp * percentToLose));
@@ -2108,8 +2151,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void Tired()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var energyToRemove = _difficultyBalancer.EnergyToRemove[difficulty];
+            var energyToRemove = _difficultyBalancer.EnergyToRemove[_difficulty];
             var energyToRemoveOverTime = 0f;
             if (energyToRemove > Game1.player.Stamina)
             {
@@ -2133,8 +2175,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void Injury()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var healthToRemove = _difficultyBalancer.HealthToRemove[difficulty];
+            var healthToRemove = _difficultyBalancer.HealthToRemove[_difficulty];
             var healthToRemoveOverTime = 0f;
             if (healthToRemove >= Game1.player.health)
             {
@@ -2158,8 +2199,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void ReverseControls()
         {
-            var difficulty = _archipelago.SlotData.TrapItemsDifficulty;
-            var millisecondsDuration = _difficultyBalancer.ReversedControlsDuration[difficulty];
+            var millisecondsDuration = _difficultyBalancer.ReversedControlsDuration[_difficulty];
             var originalBindings = Game1.options.DeepClone();
             var newBindings = InvertBindings(Game1.options);
             ChangeBindingsForAWhile(originalBindings, newBindings, millisecondsDuration);
