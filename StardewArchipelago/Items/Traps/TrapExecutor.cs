@@ -49,6 +49,7 @@ namespace StardewArchipelago.Items.Traps
         private static StardewArchipelagoClient _archipelago;
         private static ArchipelagoStateDto _archipelagoState;
         private static TrapsStateDto _trapsState;
+        private IGiftHandler _giftHandler;
         private readonly TrapItemsDifficulty _difficulty;
         public static TrapDifficultyBalancer _difficultyBalancer;
 
@@ -77,6 +78,7 @@ namespace StardewArchipelago.Items.Traps
             _helper = modHelper;
             _archipelago = archipelago;
             _archipelagoState = state;
+            _giftHandler = giftHandler;
             _trapsState = state.TrapsState;
             _difficulty = difficulty;
             _difficultyBalancer = new TrapDifficultyBalancer();
@@ -103,6 +105,12 @@ namespace StardewArchipelago.Items.Traps
             var loopingSounds = FilterSoundsLooping(allSounds, true);
             var notLoopingSounds = FilterSoundsLooping(allSounds, false);
             _availableSoundCues = notLoopingSounds;
+        }
+
+        public TrapExecutor GetEasierTrapExecutor()
+        {
+            var easierDifficulty = _difficulty == TrapItemsDifficulty.Easy ? TrapItemsDifficulty.Easy : _difficulty - 1;
+            return new TrapExecutor(_logger, _helper, _archipelago, _giftHandler, _archipelagoState, easierDifficulty);
         }
 
         private string[] FilterSoundsLooping(IEnumerable<string> sounds, bool looping)

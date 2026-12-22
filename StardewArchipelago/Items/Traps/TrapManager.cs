@@ -4,6 +4,7 @@ using KaitoKid.Utilities.Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewArchipelago.Archipelago;
+using StardewArchipelago.Constants;
 using StardewArchipelago.Items.Mail;
 using StardewModdingAPI;
 using StardewValley;
@@ -67,14 +68,17 @@ namespace StardewArchipelago.Items.Traps
         private const string INJURY = "Injury";
         private const string REVERSE = "Reverse";
 
+        private const string TRAPS = "Traps";
+
         private static ILogger _logger;
         private readonly IModHelper _helper;
         private readonly Harmony _harmony;
         private static StardewArchipelagoClient _archipelago;
         public readonly TrapExecutor TrapExecutor;
+        public readonly TrapExecutor EasierTrapExecutor;
         private readonly GiftTrapManager _giftTrapManager;
 
-        private readonly Dictionary<string, Action> _traps;
+        private readonly Dictionary<string, Action<TrapExecutor>> _traps;
 
         private ConcurrentQueue<QueuedTrap> _queuedTraps;
         private object _trapLock = new();
@@ -87,7 +91,8 @@ namespace StardewArchipelago.Items.Traps
             _archipelago = archipelago;
             _giftTrapManager = giftTrapManager;
             TrapExecutor = trapExecutor;
-            _traps = new Dictionary<string, Action>();
+            EasierTrapExecutor = TrapExecutor.GetEasierTrapExecutor();
+            _traps = new Dictionary<string, Action<TrapExecutor>>();
             RegisterTraps();
             _queuedTraps = new ConcurrentQueue<QueuedTrap>();
             _giftTrapManager.AssignTrapQueue(_queuedTraps);
@@ -190,7 +195,7 @@ namespace StardewArchipelago.Items.Traps
                 return;
             }
 
-            _queuedTraps.Enqueue(new QueuedItemTrap(trapName, _traps[trapName]));
+            _queuedTraps.Enqueue(new QueuedItemTrap(trapName, TrapExecutor, _traps[trapName]));
         }
 
         public void DequeueTrap()
@@ -219,59 +224,61 @@ namespace StardewArchipelago.Items.Traps
 
         private void RegisterTraps()
         {
-            _traps.Add(BURNT, TrapExecutor.AddBurntDebuff);
-            _traps.Add(DARKNESS, TrapExecutor.AddDarknessDebuff);
-            _traps.Add(FROZEN, TrapExecutor.AddFrozenDebuff);
-            _traps.Add(JINXED, TrapExecutor.AddJinxedDebuff);
-            _traps.Add(NAUSEATED, TrapExecutor.AddNauseatedDebuff);
-            _traps.Add(SLIMED, TrapExecutor.AddSlimedDebuff);
-            _traps.Add(WEAKNESS, TrapExecutor.AddWeaknessDebuff);
-            _traps.Add(TAXES, TrapExecutor.ChargeTaxes);
-            _traps.Add(RANDOM_TELEPORT, TrapExecutor.TeleportRandomly);
-            _traps.Add(CROWS, TrapExecutor.SendCrows);
-            _traps.Add(MONSTERS, TrapExecutor.SpawnMonsters);
+            _traps.Add(BURNT, (executor) => executor.AddBurntDebuff());
+            _traps.Add(DARKNESS, (executor) => executor.AddDarknessDebuff());
+            _traps.Add(FROZEN, (executor) => executor.AddFrozenDebuff());
+            _traps.Add(JINXED, (executor) => executor.AddJinxedDebuff());
+            _traps.Add(NAUSEATED, (executor) => executor.AddNauseatedDebuff());
+            _traps.Add(SLIMED, (executor) => executor.AddSlimedDebuff());
+            _traps.Add(WEAKNESS, (executor) => executor.AddWeaknessDebuff());
+            _traps.Add(TAXES, (executor) => executor.ChargeTaxes());
+            _traps.Add(RANDOM_TELEPORT, (executor) => executor.TeleportRandomly());
+            _traps.Add(CROWS, (executor) => executor.SendCrows());
+            _traps.Add(MONSTERS, (executor) => executor.SpawnMonsters());
             // _traps.Add(ENTRANCE_RESHUFFLE, );
-            _traps.Add(DEBRIS, TrapExecutor.CreateDebris);
-            _traps.Add(SHUFFLE, TrapExecutor.ShuffleInventory);
+            _traps.Add(DEBRIS, (executor) => executor.CreateDebris());
+            _traps.Add(SHUFFLE, (executor) => executor.ShuffleInventory());
             // _traps.Add(WINTER, );
-            _traps.Add(PARIAH, TrapExecutor.BecomePariah);
-            _traps.Add(DROUGHT, TrapExecutor.PerformDroughtTrap);
-            _traps.Add(TIME_FLIES, TrapExecutor.SkipTimeForward);
-            _traps.Add(BABIES, TrapExecutor.SpawnTemporaryBabies);
-            _traps.Add(MEOW, TrapExecutor.PlayMeows);
-            _traps.Add(BARK, TrapExecutor.PlayBarks);
-            // _traps.Add(DEPRESSION, TrapExecutor.ForceNextMultisleep);
-            _traps.Add(UNGROWTH, TrapExecutor.UngrowThings);
-            _traps.Add(INFLATION, TrapExecutor.ActivateInflation);
-            _traps.Add(BOMB, TrapExecutor.Explode);
-            _traps.Add(NUDGE, TrapExecutor.NudgePlayerItems);
+            _traps.Add(PARIAH, (executor) => executor.BecomePariah());
+            _traps.Add(DROUGHT, (executor) => executor.PerformDroughtTrap());
+            _traps.Add(TIME_FLIES, (executor) => executor.SkipTimeForward());
+            _traps.Add(BABIES, (executor) => executor.SpawnTemporaryBabies());
+            _traps.Add(MEOW, (executor) => executor.PlayMeows());
+            _traps.Add(BARK, (executor) => executor.PlayBarks());
+            // _traps.Add(DEPRESSION, (executor) => executor.ForceNextMultisleep());
+            _traps.Add(UNGROWTH, (executor) => executor.UngrowThings());
+            _traps.Add(INFLATION, (executor) => executor.ActivateInflation());
+            _traps.Add(BOMB, (executor) => executor.Explode());
+            _traps.Add(NUDGE, (executor) => executor.NudgePlayerItems());
 
-            _traps.Add(BUTTERFINGERS, TrapExecutor.Butterfingers);
-            _traps.Add(SALE, TrapExecutor.SellItems);
-            // _traps.Add(EXOTIC, TrapExecutor.Exotic);
-            _traps.Add(ENCUMBERED, TrapExecutor.EncumberPlayer);
-            _traps.Add(SPOILED, TrapExecutor.SpoilItems);
-            _traps.Add(SUPER_MONSTER, TrapExecutor.SpawnSuperMonsters);
-            _traps.Add(WE_MOO_UNSEEN, TrapExecutor.SpawnInvisibleCows);
-            //_traps.Add(CONSTRUCTION, TrapExecutor.Construction);
-            //_traps.Add(ERROR, TrapExecutor.Error);
-            //_traps.Add(CUTSCENE, TrapExecutor.PlayCutscene);
-            _traps.Add(LORAX, TrapExecutor.GrowTrees);
-            _traps.Add(CLIMATE_CHANGE, TrapExecutor.ChangeWeather);
-            _traps.Add(NOISE, TrapExecutor.PlayNoises);
-            _traps.Add(FISHING, TrapExecutor.CatchFish);
-            _traps.Add(MENU, TrapExecutor.OpenMenus);
-            _traps.Add(EMOTE, TrapExecutor.PerformEmotes);
-            _traps.Add(MAKEOVER, TrapExecutor.PerformMakeover);
-            _traps.Add(BACK_TO_SCHOOL, TrapExecutor.BackToSchool);
-            _traps.Add(TIRED, TrapExecutor.Tired);
-            _traps.Add(INJURY, TrapExecutor.Injury);
-            _traps.Add(REVERSE, TrapExecutor.ReverseControls);
-            
-            //_traps.Add(ZELDA, TrapExecutor.NudgePlayerItems);
-            //_traps.Add(SHORTS, TrapExecutor.NudgePlayerItems);
-            //_traps.Add(ZOOM, TrapExecutor.NudgePlayerItems);
-            //_traps.Add(TRAPS, TrapExecutor.NudgePlayerItems);
+            _traps.Add(BUTTERFINGERS, (executor) => executor.Butterfingers());
+            _traps.Add(SALE, (executor) => executor.SellItems());
+            // _traps.Add(EXOTIC, (executor) => executor.Exotic());
+            _traps.Add(ENCUMBERED, (executor) => executor.EncumberPlayer());
+            _traps.Add(SPOILED, (executor) => executor.SpoilItems());
+            _traps.Add(SUPER_MONSTER, (executor) => executor.SpawnSuperMonsters());
+            _traps.Add(WE_MOO_UNSEEN, (executor) => executor.SpawnInvisibleCows());
+            //_traps.Add(CONSTRUCTION, (executor) => executor.Construction());
+            //_traps.Add(ERROR, (executor) => executor.Error());
+            //_traps.Add(CUTSCENE, (executor) => executor.PlayCutscene());
+            _traps.Add(LORAX, (executor) => executor.GrowTrees());
+            _traps.Add(CLIMATE_CHANGE, (executor) => executor.ChangeWeather());
+            _traps.Add(NOISE, (executor) => executor.PlayNoises());
+            _traps.Add(FISHING, (executor) => executor.CatchFish());
+            _traps.Add(MENU, (executor) => executor.OpenMenus());
+            _traps.Add(EMOTE, (executor) => executor.PerformEmotes());
+            _traps.Add(MAKEOVER, (executor) => executor.PerformMakeover());
+            _traps.Add(BACK_TO_SCHOOL, (executor) => executor.BackToSchool());
+            _traps.Add(TIRED, (executor) => executor.Tired());
+            _traps.Add(INJURY, (executor) => executor.Injury());
+            _traps.Add(REVERSE, (executor) => executor.ReverseControls());
+
+            //_traps.Add(ZELDA, (executor) => executor.NudgePlayerItems());
+            //_traps.Add(SHORTS, (executor) => executor.NudgePlayerItems());
+            //_traps.Add(ZOOM, (executor) => executor.NudgePlayerItems());
+
+            var trapsTrapKeys = _traps.Keys.ToArray();
+            _traps.Add(TRAPS, (_) => ExecuteTrapsTrap(trapsTrapKeys));
 
             RegisterTrapsWithTrapSuffix();
             RegisterTrapsWithDifferentSpace();
@@ -318,6 +325,18 @@ namespace StardewArchipelago.Items.Traps
                 {
                     _traps.Add(trapUpper, _traps[trapName]);
                 }
+            }
+        }
+
+        private void ExecuteTrapsTrap(string[] trapKeys)
+        {
+            var difficultyBalancer = TrapExecutor._difficultyBalancer;
+            var numberOfTraps = difficultyBalancer.NumberOfTraps[_archipelago.SlotData.TrapItemsDifficulty];
+            var random = new Random((int)Game1.stats.DaysPlayed);
+            for (var i = 0; i < numberOfTraps; i++)
+            {
+                var randomKey = trapKeys[random.Next(trapKeys.Length)];
+                _queuedTraps.Enqueue(new QueuedItemTrap(randomKey, EasierTrapExecutor, _traps[randomKey]));
             }
         }
     }

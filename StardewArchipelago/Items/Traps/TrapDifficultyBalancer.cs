@@ -589,6 +589,17 @@ namespace StardewArchipelago.Items.Traps
             { TrapItemsDifficulty.Nightmare, 120000 },
             { TrapItemsDifficulty.Eldritch, 300000 },
         };
+
+        public Dictionary<TrapItemsDifficulty, int> NumberOfTraps = new()
+        {
+            { TrapItemsDifficulty.NoTraps, 0 },
+            { TrapItemsDifficulty.Easy, 1 },
+            { TrapItemsDifficulty.Medium, 2 },
+            { TrapItemsDifficulty.Hard, 3 },
+            { TrapItemsDifficulty.Hell, 4 },
+            { TrapItemsDifficulty.Nightmare, 6 },
+            { TrapItemsDifficulty.Eldritch, 12 },
+        };
     }
 
     public enum TeleportDestination
