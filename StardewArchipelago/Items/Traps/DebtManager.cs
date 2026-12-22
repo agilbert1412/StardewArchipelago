@@ -45,7 +45,7 @@ namespace StardewArchipelago.Items.Traps
 
         public double InterestRate => _balancer.InterestRates[_archipelago.SlotData.TrapItemsDifficulty];
 
-        public async Task DayUpdateDebt()
+        public async Task DayUpdateDebt(bool concise)
         {
             if (_permanentState.CurrentDebt < 0)
             {
@@ -65,14 +65,16 @@ namespace StardewArchipelago.Items.Traps
                 return;
             }
 
+            var messagesToPrint = new List<string>();
+
             var minimumPayment = Ceiling(Math.Max(MINIMUM_PAYMENT, _permanentState.CurrentDebt * MINIMUM_PAYMENT_RATE));
             var currentMoney = Game1.player.Money;
             var expectedInterests = Ceiling(_permanentState.CurrentDebt * InterestRate);
             var maximumPayment = Math.Min(_permanentState.CurrentDebt, Ceiling(Math.Max(ALWAYS_ALLOWED_PAYMENT, _permanentState.CurrentDebt * MAXIMUM_PAYMENT_RATE)) + expectedInterests);
 
-            await AddMessageAndWait($"[50] Current Debt: {_permanentState.CurrentDebt}g (Interest Rate: {InterestRate * 100}%)");
-            await AddMessageAndWait($"Minimum Payment: {minimumPayment}g");
-            await AddMessageAndWait($"Maximum Payment: {maximumPayment}g");
+            messagesToPrint.Add($"[50] Current Debt: {_permanentState.CurrentDebt}g (Interest Rate: {InterestRate * 100}%)");
+            messagesToPrint.Add($"Minimum Payment: {minimumPayment}g");
+            messagesToPrint.Add($"Maximum Payment: {maximumPayment}g");
 
             var payment = Math.Max(minimumPayment, Math.Min(Ceiling(currentMoney*0.75), maximumPayment));
             var addedDebt = 0;
@@ -80,25 +82,37 @@ namespace StardewArchipelago.Items.Traps
             {
                 addedDebt = (payment - currentMoney) * 2;
                 payment = currentMoney;
-                await AddMessageAndWait($"Cannot afford minimum payment. A {addedDebt}g fee will be charged to your account");
+                messagesToPrint.Add($"Cannot afford minimum payment. A {addedDebt}g fee will be charged to your account");
             }
 
             Game1.player.Money -= payment;
             _permanentState.CurrentDebt = _permanentState.CurrentDebt - payment + addedDebt;
-            await AddMessageAndWait($"Paid: {payment}g");
+            messagesToPrint.Add($"Paid: {payment}g");
             var interests = Ceiling(_permanentState.CurrentDebt * InterestRate);
-            await AddMessageAndWait($"Interests Added: {interests}g");
+            messagesToPrint.Add($"Interests Added: {interests}g");
             _permanentState.CurrentDebt += interests;
-            await AddMessageAndWait($"Remaining Debt: {_permanentState.CurrentDebt}g. Thank you for financing with [50]oja Capital");
+            messagesToPrint.Add($"Remaining Debt: {_permanentState.CurrentDebt}g. Thank you for financing with [50]oja Capital");
             if (_permanentState.CurrentDebt > Game1.player.totalMoneyEarned || _permanentState.CurrentDebt >= DEBT_NEEDED_TO_ADVERTISE_BANKRUPTCY)
             {
                 if (_permanentState.CurrentDebt < DEBT_NEEDED_TO_WARN_ABOUT_AUTO_BANKRUPTCY)
                 {
-                    await AddMessageAndWait($"If you wish to declare bankruptcy, you can request it with the command {ChatForwarder.COMMAND_PREFIX}bankruptcy");
+                    messagesToPrint.Add($"If you wish to declare bankruptcy, you can request it with the command {ChatForwarder.COMMAND_PREFIX}bankruptcy");
                 }
                 else
                 {
-                    await AddMessageAndWait($"If your debt reaches {AUTO_BANKRUPTCY_FORMATTED}g, you will be forced to declare !!bankruptcy.");
+                    messagesToPrint.Add($"If your debt reaches {AUTO_BANKRUPTCY_FORMATTED}g, you will be forced to declare !!bankruptcy.");
+                }
+            }
+
+            if (concise)
+            {
+                await AddMessageAndWait($"[50] Debt: {_permanentState.CurrentDebt}g | Paid: {payment}g | Interests: {interests}g | Remaining Debt: {_permanentState.CurrentDebt}g");
+            }
+            else
+            {
+                foreach (var messageToPrint in messagesToPrint)
+                {
+                    await AddMessageAndWait(messageToPrint);
                 }
             }
         }

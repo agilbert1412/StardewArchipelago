@@ -386,7 +386,7 @@ namespace StardewArchipelago.Items.Traps
 
         public void DayUpdateDebt()
         {
-            DebtManager.DayUpdateDebt().FireAndForget();
+            DebtManager.DayUpdateDebt(MultiSleepManager.IsCurrentlyMultisleeping()).FireAndForget();
         }
 
         public void FrameUpdate(UpdateTickedEventArgs e)
