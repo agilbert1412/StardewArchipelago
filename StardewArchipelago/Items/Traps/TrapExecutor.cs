@@ -2202,9 +2202,17 @@ namespace StardewArchipelago.Items.Traps
             return false;
         }
 
+        private static int _reverseTrapRemainingMilliseconds;
+
         public void ReverseControls()
         {
             var millisecondsDuration = _difficultyBalancer.ReversedControlsDuration[_difficulty];
+            if (_reverseTrapRemainingMilliseconds > 0)
+            {
+                _reverseTrapRemainingMilliseconds += millisecondsDuration;
+                return;
+            }
+
             var originalBindings = Game1.options.DeepClone();
             var newBindings = InvertBindings(Game1.options);
             ChangeBindingsForAWhile(originalBindings, newBindings, millisecondsDuration);
@@ -2260,13 +2268,13 @@ namespace StardewArchipelago.Items.Traps
 
         private async Task ChangeBindingsForAWhileAsync(Options originalBindings, Options newBindings, int millisecondsDuration)
         {
-            Game1.options = newBindings.DeepClone();
             const int interval = 100;
-            var remainingMilliseconds = millisecondsDuration;
-            while (remainingMilliseconds > 0)
+            Game1.options = newBindings.DeepClone();
+            _reverseTrapRemainingMilliseconds = millisecondsDuration;
+            while (_reverseTrapRemainingMilliseconds > 0)
             {
                 await Task.Run(() => Thread.Sleep(interval));
-                remainingMilliseconds -= interval;
+                _reverseTrapRemainingMilliseconds -= interval;
                 Game1.options = newBindings.DeepClone();
             }
 
@@ -2402,6 +2410,88 @@ namespace StardewArchipelago.Items.Traps
                 Game1.options.desiredBaseZoomLevel = zoomLevel;
                 Game1.forceSnapOnNextViewportUpdate = true;
                 Game1.playSound("drumkit6");
+            }
+        }
+
+        private static DateTime _lastSlipperyTime;
+        private static DateTime _lastSlipperyInputTime;
+        private static List<int> _lastMovementDirections = new();
+
+        public void MakeSlippery()
+        {
+            var totalDuration = _difficultyBalancer.SlipperyDuration[_difficulty];
+            _trapsState.SlipperyTimeLeft += totalDuration;
+            _lastSlipperyTime = DateTime.Now;
+            _lastSlipperyInputTime = DateTime.Now;
+        }
+
+        //   public override void MovePosition(GameTime time, xTile.Dimensions.Rectangle viewport, GameLocation currentLocation)
+        public static void MovePosition_SlipperyEffect_Postfix(Farmer __instance, GameTime time, xTile.Dimensions.Rectangle viewport, GameLocation currentLocation)
+        {
+            try
+            {
+                if (_trapsState.SlipperyTimeLeft <= 0)
+                {
+                    _trapsState.SlipperyTimeLeft = 0;
+                    return;
+                }
+
+                var timeNow = DateTime.Now;
+                var elapsed = timeNow - _lastSlipperyTime;
+                _lastSlipperyTime = timeNow;
+                _trapsState.SlipperyTimeLeft -= (int)Math.Round(elapsed.TotalMilliseconds);
+
+                if (__instance.movementDirections.Any())
+                {
+                    _logger.LogInfo($"Player is moving in {__instance.movementDirections.Count} directions");
+                    _lastSlipperyInputTime = timeNow;
+                    _lastMovementDirections = __instance.movementDirections.ToList();
+                    return;
+                }
+
+
+                var movementSpeed = __instance.getMovementSpeed();
+                if (_lastMovementDirections.Count > 1 && __instance.movementDirections.Count <= 1)
+                {
+                    movementSpeed *= 0.707f;
+                }
+                var slipperyDelay = 5000;
+                var timeSinceInput = timeNow - _lastSlipperyInputTime;
+                movementSpeed *= 1 - ((float)timeSinceInput.TotalMilliseconds / slipperyDelay);
+                if (timeSinceInput.TotalMilliseconds > slipperyDelay || movementSpeed <= 0 || Game1.isWarping)
+                {
+                    _logger.LogInfo($"Player is finished slipping");
+                    return;
+                }
+
+                _logger.LogInfo($"Player is not moving, so we'll make him slip in {_lastMovementDirections.Count} directions");
+
+                // protected virtual bool MovePositionImpl(int direction, float movementSpeedX, float movementSpeedY, GameTime time, xTile.Dimensions.Rectangle viewport)
+                var MovePositionImplMethod = _helper.Reflection.GetMethod(__instance, "MovePositionImpl");
+
+                if (_lastMovementDirections.Contains(0))
+                {
+                    MovePositionImplMethod.Invoke<bool>(0, 0.0f, -movementSpeed, time, viewport);
+                }
+                else if (_lastMovementDirections.Contains(2))
+                {
+                    MovePositionImplMethod.Invoke<bool>(2, 0.0f, movementSpeed, time, viewport);
+                }
+                if (_lastMovementDirections.Contains(1))
+                {
+                    MovePositionImplMethod.Invoke<bool>(1, movementSpeed, 0.0f, time, viewport);
+                }
+                else if (_lastMovementDirections.Contains(3))
+                {
+                    MovePositionImplMethod.Invoke<bool>(3, -movementSpeed, 0.0f, time, viewport);
+                }
+
+                return;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Failed in {nameof(MovePosition_SlipperyEffect_Postfix)}:\n{ex}");
+                return;
             }
         }
     }

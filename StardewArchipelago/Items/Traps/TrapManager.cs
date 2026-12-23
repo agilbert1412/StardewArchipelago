@@ -70,6 +70,7 @@ namespace StardewArchipelago.Items.Traps
         private const string ZELDA = "Zelda";
         private const string SHORTS = "Shorts";
         private const string ZOOM = "Zoom";
+        private const string SLIPPERY = "Slippery";
 
         private const string TRAPS = "Traps";
 
@@ -111,6 +112,11 @@ namespace StardewArchipelago.Items.Traps
             _harmony.Patch(
                 original: AccessTools.Method(typeof(Object), nameof(Object.salePrice)),
                 prefix: new HarmonyMethod(typeof(TrapExecutor), nameof(TrapExecutor.SalePrice_GetCorrectInflation_Prefix))
+            );
+
+            _harmony.Patch(
+                original: AccessTools.Method(typeof(Farmer), nameof(Farmer.MovePosition)),
+                postfix: new HarmonyMethod(typeof(TrapExecutor), nameof(TrapExecutor.MovePosition_SlipperyEffect_Postfix))
             );
 
             InitializeTemporaryBaby(logger, helper, harmony, archipelago);
@@ -279,6 +285,7 @@ namespace StardewArchipelago.Items.Traps
             _traps.Add(ZELDA, (executor) => executor.QueueZeldaAnimations());
             _traps.Add(SHORTS, (executor) => executor.SpawnPurpleShorts());
             _traps.Add(ZOOM, (executor) => executor.MessUpZoom());
+            _traps.Add(SLIPPERY, (executor) => executor.MakeSlippery());
 
             var trapsTrapKeys = _traps.Keys.ToArray();
             _traps.Add(TRAPS, (_) => ExecuteTrapsTrap(trapsTrapKeys));
