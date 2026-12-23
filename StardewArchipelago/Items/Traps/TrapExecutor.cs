@@ -2443,7 +2443,6 @@ namespace StardewArchipelago.Items.Traps
 
                 if (__instance.movementDirections.Any())
                 {
-                    _logger.LogInfo($"Player is moving in {__instance.movementDirections.Count} directions");
                     _lastSlipperyInputTime = timeNow;
                     _lastMovementDirections = __instance.movementDirections.ToList();
                     return;
@@ -2459,13 +2458,11 @@ namespace StardewArchipelago.Items.Traps
                 var timeSinceInput = timeNow - _lastSlipperyInputTime;
                 if (timeSinceInput.TotalMilliseconds > slipperyDelay || movementSpeed <= 0 || Game1.isWarping)
                 {
-                    _logger.LogInfo($"Player is finished slipping");
                     return;
                 }
 
                 movementSpeed *= 1 - ((float)timeSinceInput.TotalMilliseconds / slipperyDelay);
 
-                _logger.LogInfo($"Player is not moving, so we'll make him slip in {_lastMovementDirections.Count} directions");
 
                 // protected virtual bool MovePositionImpl(int direction, float movementSpeedX, float movementSpeedY, GameTime time, xTile.Dimensions.Rectangle viewport)
                 var MovePositionImplMethod = _helper.Reflection.GetMethod(__instance, "MovePositionImpl");
