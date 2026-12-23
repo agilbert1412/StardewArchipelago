@@ -645,6 +645,17 @@ namespace StardewArchipelago.Items.Traps
             { TrapItemsDifficulty.Eldritch, 1000 * 60 * 5 },
         };
 
+        public Dictionary<TrapItemsDifficulty, int> SlipperyDelay = new()
+        {
+            { TrapItemsDifficulty.NoTraps, 0 },
+            { TrapItemsDifficulty.Easy, 500 },
+            { TrapItemsDifficulty.Medium, 750 },
+            { TrapItemsDifficulty.Hard, 1000 },
+            { TrapItemsDifficulty.Hell, 1500 },
+            { TrapItemsDifficulty.Nightmare, 2000 },
+            { TrapItemsDifficulty.Eldritch, 5000 },
+        };
+
         public Dictionary<TrapItemsDifficulty, int> NumberOfTraps = new()
         {
             { TrapItemsDifficulty.NoTraps, 0 },

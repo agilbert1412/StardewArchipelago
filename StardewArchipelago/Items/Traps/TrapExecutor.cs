@@ -2449,20 +2449,21 @@ namespace StardewArchipelago.Items.Traps
                     return;
                 }
 
-
                 var movementSpeed = __instance.getMovementSpeed();
                 if (_lastMovementDirections.Count > 1 && __instance.movementDirections.Count <= 1)
                 {
                     movementSpeed *= 0.707f;
                 }
-                var slipperyDelay = 5000;
+
+                var slipperyDelay = _difficultyBalancer.SlipperyDelay[_archipelago.SlotData.TrapItemsDifficulty];
                 var timeSinceInput = timeNow - _lastSlipperyInputTime;
-                movementSpeed *= 1 - ((float)timeSinceInput.TotalMilliseconds / slipperyDelay);
                 if (timeSinceInput.TotalMilliseconds > slipperyDelay || movementSpeed <= 0 || Game1.isWarping)
                 {
                     _logger.LogInfo($"Player is finished slipping");
                     return;
                 }
+
+                movementSpeed *= 1 - ((float)timeSinceInput.TotalMilliseconds / slipperyDelay);
 
                 _logger.LogInfo($"Player is not moving, so we'll make him slip in {_lastMovementDirections.Count} directions");
 
