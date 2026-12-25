@@ -939,14 +939,14 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles
             var grandmaRect = GetCenteredTexture(grandmaButtonRect, grandmaTextureRect, buttonScale, grandmaScale);
 
             var evelyn = Game1.getCharacterFromName("Evelyn");
+            BundleButton grandmaButton = null;
             if (evelyn != null)
             {
-                var grandmaButton = new BundleButton(grandmaRect, evelyn.Sprite.Texture, grandmaTextureRect, grandmaScale);
+                grandmaButton = new BundleButton(grandmaRect, evelyn.Sprite.Texture, grandmaTextureRect, grandmaScale);
                 grandmaButton.myID = 795;
                 cookieButton.rightNeighborID = grandmaButton.myID;
                 grandmaButton.leftNeighborID = cookieButton.myID;
                 grandmaButton.rightNeighborID = REGION_PURCHASE_BUTTON;
-                ExtraButtons.Add(grandmaButton, _wallet.CookieClicker.UpgradeGrandma);
             }
 
 
@@ -959,6 +959,10 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles
             ExtraButtons.Add(grandmaBackground, () => { });
             ExtraButtons.Add(cookieButton, _wallet.CookieClicker.ClickCookie);
             ExtraButtons.Add(cursorButton, _wallet.CookieClicker.UpgradeCursor);
+            if (grandmaButton != null)
+            {
+                ExtraButtons.Add(grandmaButton, _wallet.CookieClicker.UpgradeGrandma);
+            }
         }
 
         private void SetUpMonstersButton()
