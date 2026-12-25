@@ -949,7 +949,6 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles
                 grandmaButton.rightNeighborID = REGION_PURCHASE_BUTTON;
             }
 
-
             cursorButton.leftNeighborID = REGION_BACK_BUTTON;
             cursorButton.rightNeighborID = cookieButton.myID;
             cookieButton.leftNeighborID = cursorButton.myID;
