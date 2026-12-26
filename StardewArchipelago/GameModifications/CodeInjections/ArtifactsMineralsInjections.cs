@@ -1,0 +1,240 @@
+﻿using Archipelago.MultiClient.Net.Models;
+using KaitoKid.ArchipelagoUtilities.Net.Constants;
+using StardewArchipelago.Archipelago;
+using StardewArchipelago.Locations;
+using StardewArchipelago.Locations.CodeInjections.Vanilla;
+using StardewArchipelago.Logging;
+using StardewModdingAPI;
+using StardewValley;
+using StardewValley.Enchantments;
+using StardewValley.Internal;
+using StardewValley.Locations;
+using StardewValley.Tools;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using StardewValley.Extensions;
+using StardewValley.GameData.Objects;
+using StardewValley.ItemTypeDefinitions;
+using Object = StardewValley.Object;
+
+namespace StardewArchipelago.GameModifications.CodeInjections
+{
+    public class ArtifactsMineralsInjections
+    {
+        private static LogHandler _logger;
+        private static IModHelper _modHelper;
+        private static StardewArchipelagoClient _archipelago;
+        private static StardewLocationChecker _locationChecker;
+
+        public static void Initialize(LogHandler logger, IModHelper modHelper, StardewArchipelagoClient archipelago, StardewLocationChecker locationChecker)
+        {
+            _logger = logger;
+            _modHelper = modHelper;
+            _archipelago = archipelago;
+            _locationChecker = locationChecker;
+        }
+
+        // public static IEnumerable<ItemQueryResult> RANDOM_ARTIFACT_FOR_DIG_SPOT(string key, string arguments, ItemQueryContext context, bool avoidRepeat, HashSet<string> avoidItemIds, Action<string, string> logError)
+        public static bool RandomArtifactForDigSpot_RigOddsForDonatableItems_Prefix(string key, string arguments, ItemQueryContext context, bool avoidRepeat, HashSet<string> avoidItemIds, Action<string, string> logError, ref IEnumerable<ItemQueryResult> __result)
+        {
+            try
+            {
+                if (!ModEntry.Instance.Config.EnableBiasedMuseumItemChances)
+                {
+                    return MethodPrefix.RUN_ORIGINAL_METHOD;
+                }
+                
+                var random = context.Random ?? Game1.random;
+                var player = context.Player;
+                var name = context.Location.Name;
+                var bonusChance = player.CurrentTool is Hoe currentTool && currentTool.hasEnchantmentOfType<ArchaeologistEnchantment>() ? 2 : 1;
+                var artifactChances = new Dictionary<ParsedItemData, float>();
+                foreach (var parsedItemData in ItemRegistry.GetObjectTypeDefinition().GetAllData())
+                {
+                    if (parsedItemData.ObjectType != "Arch")
+                    {
+                        continue;
+                    }
+
+                    if (parsedItemData.RawData is not ObjectData objectData || objectData.ArtifactSpotChances == null)
+                    {
+                        continue;
+                    }
+
+                    if (!objectData.ArtifactSpotChances.TryGetValue(name, out var artifactChanceOnMap))
+                    {
+                        continue;
+                    }
+
+                    var totalChance = bonusChance * artifactChanceOnMap;
+                    if (IsMissingForSomething(parsedItemData.QualifiedItemId, parsedItemData.InternalName))
+                    {
+                        totalChance = DoubleChance(totalChance);
+                        if (IsHintedForSomething(parsedItemData.InternalName))
+                        {
+                            totalChance = DoubleChance(totalChance);
+                        }
+                    }
+
+                    artifactChances.Add(parsedItemData, totalChance);
+                }
+
+                if (!artifactChances.Any())
+                {
+                    __result = Array.Empty<ItemQueryResult>();
+                    return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
+                }
+
+                var totalOdds = (float)artifactChances.Count;
+                var roll = random.NextSingle() * totalOdds;
+                var rollIndex = (int)Math.Floor(roll);
+                var individualRoll = roll - rollIndex;
+                var whichArtifact = artifactChances.Keys.ToArray()[rollIndex];
+                var whichArtifactChance = artifactChances[whichArtifact];
+                if (individualRoll <= whichArtifactChance)
+                {
+                    __result = new ItemQueryResult[]
+                    {
+                        new(ItemRegistry.Create(whichArtifact.QualifiedItemId))
+                    };
+                    return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
+                }
+
+                __result = Array.Empty<ItemQueryResult>();
+                return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Failed in {nameof(RandomArtifactForDigSpot_RigOddsForDonatableItems_Prefix)}:\n{ex}");
+                return MethodPrefix.RUN_ORIGINAL_METHOD;
+            }
+        }
+
+        public static IEnumerable<Object> GetAllDonatableItems()
+        {
+            for (var i = 50; i < 600; i++)
+            {
+                var item = new Object(i.ToString(), 1);
+                if (item.Type != null && (item.Type.Equals("Arch") || item.Type.Equals("Minerals")))
+                {
+                    yield return item;
+                }
+            }
+        }
+
+        public static IEnumerable<Object> GetAllMissingDonatableItems(IEnumerable<Object> allDonatableItems)
+        {
+            foreach (var donatableItem in allDonatableItems)
+            {
+                if (!IsMissingForSomething(donatableItem))
+                {
+                    continue;
+                }
+
+                yield return donatableItem;
+            }
+        }
+
+        private static bool IsMissingForSomething(Object donatableItem)
+        {
+            return IsMissingForSomething(donatableItem.QualifiedItemId, donatableItem.Name);
+        }
+
+        private static bool IsMissingForSomething(string qualifiedId, string itemName)
+        {
+            return !LibraryMuseum.HasDonatedArtifact(qualifiedId) || _locationChecker.GetAllLocationsNotCheckedContainingWord(itemName).Any();
+        }
+
+        private static bool IsHintedForSomething(Object donatableItem)
+        {
+            return IsHintedForSomething(donatableItem, _archipelago.GetMyActiveDesiredHints());
+        }
+
+        private static bool IsHintedForSomething(string donatableItemName)
+        {
+            return IsHintedForSomething(donatableItemName, _archipelago.GetMyActiveDesiredHints());
+        }
+
+        private static bool IsHintedForSomething(Object donatableItem, Hint[] hints)
+        {
+            return hints.Any(hint => IsItemRelevantForHint(hint, donatableItem));
+        }
+
+        private static bool IsHintedForSomething(string donatableItemName, Hint[] hints)
+        {
+            return hints.Any(hint => IsItemRelevantForHint(hint, donatableItemName));
+        }
+
+        public static Dictionary<Object, string> GetAllHintedDonatableItems(IEnumerable<Object> allMissingDonatableItems)
+        {
+            var hints = _archipelago.GetMyActiveDesiredHints();
+            var donatableItems = new Dictionary<Object, string>();
+            foreach (var donatableItem in allMissingDonatableItems)
+            {
+                var relevantHint = hints.FirstOrDefault(hint => IsItemRelevantForHint(hint, donatableItem));
+                if (relevantHint == null)
+                {
+                    continue;
+                }
+
+                var playerName = _archipelago.GetPlayerName(relevantHint.ReceivingPlayer);
+                var text =
+                    $"I found something interesting, and I hear {playerName} wants someone to donate it to the Museum...";
+                donatableItems.Add(donatableItem, text);
+            }
+
+            return donatableItems;
+        }
+
+        public static bool IsItemRelevantForHint(Hint hint, Object item)
+        {
+            return IsItemRelevantForHint(hint, item.Name);
+        }
+
+        public static bool IsItemRelevantForHint(Hint hint, string itemName)
+        {
+            var locationName = _archipelago.GetLocationName(hint);
+            var isDirectlyNeeded = locationName.Contains(itemName, StringComparison.InvariantCultureIgnoreCase);
+            if (isDirectlyNeeded)
+            {
+                return true;
+            }
+
+            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_DWARF_SCROLLS}")
+            {
+                return itemName.Contains("Dwarf Scroll");
+            }
+
+            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_FRONT}")
+            {
+                return itemName is "Prehistoric Skull" or "Skeletal Hand" or "Prehistoric Scapula";
+            }
+
+            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_MIDDLE}")
+            {
+                return itemName is "Prehistoric Rib" or "Prehistoric Vertebra";
+            }
+
+            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_BACK}")
+            {
+                return itemName is "Prehistoric Tibia" or "Skeletal Tail";
+            }
+
+            return false;
+        }
+
+        private static float DoubleChance(float chance)
+        {
+            if (chance < 0 || chance > 1)
+            {
+                throw new ArgumentException($"Tried to double a chance that was outside the valid bounds. Chance: {chance}");
+            }
+
+            var chanceToMiss = 1 - chance;
+            var halfChanceToMiss = chanceToMiss / 2;
+            var doubledChanceToHit = 1 - halfChanceToMiss;
+            return doubledChanceToHit;
+        }
+    }
+}

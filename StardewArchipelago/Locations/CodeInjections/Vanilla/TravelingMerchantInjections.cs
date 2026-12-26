@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Archipelago.MultiClient.Net.Models;
+﻿using Archipelago.MultiClient.Net.Models;
 using KaitoKid.ArchipelagoUtilities.Net.Constants;
+using StardewArchipelago.Archipelago;
 using StardewArchipelago.Constants.Vanilla;
+using StardewArchipelago.GameModifications.CodeInjections;
+using StardewArchipelago.GameModifications.Testing;
 using StardewArchipelago.Locations.InGameLocations;
+using StardewArchipelago.Locations.Jojapocalypse.Consequences;
+using StardewArchipelago.Logging;
 using StardewArchipelago.Serialization;
 using StardewModdingAPI;
 using StardewValley;
@@ -13,12 +15,11 @@ using StardewValley.GameData.Shops;
 using StardewValley.Internal;
 using StardewValley.Locations;
 using StardewValley.Menus;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using xTile.Dimensions;
 using Object = StardewValley.Object;
-using StardewArchipelago.Archipelago;
-using StardewArchipelago.GameModifications.Testing;
-using StardewArchipelago.Locations.Jojapocalypse.Consequences;
-using StardewArchipelago.Logging;
 using Rectangle = xTile.Dimensions.Rectangle;
 
 namespace StardewArchipelago.Locations.CodeInjections.Vanilla
@@ -292,9 +293,9 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             }
 
 
-            var allDonatableItems = GetAllDonatableItems().ToList();
-            var allMissingDonatableItems = GetAllMissingDonatableItems(allDonatableItems).ToList();
-            var allHintedDonatableItemsWithFlair = GetAllHintedDonatableItems(allMissingDonatableItems);
+            var allDonatableItems = ArtifactsMineralsInjections.GetAllDonatableItems().ToList();
+            var allMissingDonatableItems = ArtifactsMineralsInjections.GetAllMissingDonatableItems(allDonatableItems).ToList();
+            var allHintedDonatableItemsWithFlair = ArtifactsMineralsInjections.GetAllHintedDonatableItems(allMissingDonatableItems);
             var allHintedDonatableItems = allHintedDonatableItemsWithFlair.Keys.ToList();
 
             for (var i = 0; i < metalDetectorUpgrades; i++)
@@ -339,84 +340,6 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
                     };
                 }
             }
-        }
-
-        private static IEnumerable<Object> GetAllDonatableItems()
-        {
-            for (var i = 50; i < 600; i++)
-            {
-                var item = new Object(i.ToString(), 1);
-                if (item.Type != null && (item.Type.Equals("Arch") || item.Type.Equals("Minerals")))
-                {
-                    yield return item;
-                }
-            }
-        }
-
-        private static IEnumerable<Object> GetAllMissingDonatableItems(IEnumerable<Object> allDonatableItems)
-        {
-            foreach (var donatableItem in allDonatableItems)
-            {
-                if (LibraryMuseum.HasDonatedArtifact(donatableItem.QualifiedItemId) && !_locationChecker.GetAllLocationsNotCheckedContainingWord(donatableItem.Name).Any())
-                {
-                    continue;
-                }
-
-                yield return donatableItem;
-            }
-        }
-
-        private static Dictionary<Object, string> GetAllHintedDonatableItems(IEnumerable<Object> allMissingDonatableItems)
-        {
-            var hints = _archipelago.GetMyActiveDesiredHints();
-            var donatableItems = new Dictionary<Object, string>();
-            foreach (var donatableItem in allMissingDonatableItems)
-            {
-                var relevantHint = hints.FirstOrDefault(hint => IsItemRelevantForHint(hint, donatableItem));
-                if (relevantHint == null)
-                {
-                    continue;
-                }
-
-                var playerName = _archipelago.GetPlayerName(relevantHint.ReceivingPlayer);
-                var text =
-                    $"I found something interesting, and I hear {playerName} wants someone to donate it to the Museum...";
-                donatableItems.Add(donatableItem, text);
-            }
-
-            return donatableItems;
-        }
-
-        private static bool IsItemRelevantForHint(Hint hint, Object item)
-        {
-            var locationName = _archipelago.GetLocationName(hint);
-            var isDirectlyNeeded = locationName.Contains(item.Name, StringComparison.InvariantCultureIgnoreCase);
-            if (isDirectlyNeeded)
-            {
-                return true;
-            }
-
-            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_DWARF_SCROLLS}")
-            {
-                return item.Name.Contains("Dwarf Scroll");
-            }
-
-            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_FRONT}")
-            {
-                return item.Name is "Prehistoric Skull" or "Skeletal Hand" or "Prehistoric Scapula";
-            }
-
-            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_MIDDLE}")
-            {
-                return item.Name is "Prehistoric Rib" or "Prehistoric Vertebra";
-            }
-
-            if (locationName == $"{MuseumInjections.MUSEUMSANITY_PREFIX} {MuseumInjections.MUSEUMSANITY_SKELETON_BACK}")
-            {
-                return item.Name is "Prehistoric Tibia" or "Skeletal Tail";
-            }
-
-            return false;
         }
 
         private static Object GetRandomArtifactOrMineral(Random random, List<Object> allDonatableItems)

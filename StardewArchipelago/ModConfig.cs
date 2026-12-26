@@ -17,6 +17,12 @@ namespace StardewArchipelago
         public bool EnableSeedShopOverhaul { get; set; } = true;
 
         /// <summary>
+        /// When enabled, some museum item sources (such as artifact spots) will be noticeably rigged in the player's favor
+        /// so long as they are undonated or part of remaining locations to be checked
+        /// </summary>
+        public bool EnableBiasedMuseumItemChances { get; set; } = true;
+
+        /// <summary>
         /// Automatically hides the archipelago letters that are "empty".
         /// A letter is considered empty when it contains neither a physical item, nor a code snippet to run
         /// Examples include NPC Hearts, Seasons, Carpenter building unlocks, etc

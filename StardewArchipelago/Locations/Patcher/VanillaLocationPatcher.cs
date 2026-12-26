@@ -37,6 +37,8 @@ using StardewValley.SpecialOrders;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
 using System;
+using StardewArchipelago.GameModifications.CodeInjections;
+using StardewValley.Internal;
 using xTile.Dimensions;
 using EventInjections = StardewArchipelago.Locations.CodeInjections.Vanilla.EventInjections;
 using Object = StardewValley.Object;
@@ -107,6 +109,7 @@ namespace StardewArchipelago.Locations.Patcher
                 ReplaceIsolatedEventsWithChecks();
                 PatchAdventurerGuildShop();
                 PatchArcadeMachines();
+                PatchArtifactsAndMinerals();
                 PatchTravelingMerchant();
                 PatchFishing();
                 AddMuseumsanityLocations();
@@ -925,6 +928,19 @@ namespace StardewArchipelago.Locations.Patcher
             _harmony.Patch(
                 original: AccessTools.Method(typeof(MineCart), nameof(MineCart.UpdateFruitsSummary)),
                 postfix: new HarmonyMethod(typeof(JunimoKartInjections), nameof(JunimoKartInjections.UpdateFruitsSummary_ExtraLives_Postfix))
+            );
+        }
+
+        private void PatchArtifactsAndMinerals()
+        {
+            if (!ModEntry.Instance.Config.EnableBiasedMuseumItemChances)
+            {
+                return;
+            }
+
+            _harmony.Patch(
+                original: AccessTools.Method(typeof(ItemQueryResolver.DefaultResolvers), nameof(ItemQueryResolver.DefaultResolvers.RANDOM_ARTIFACT_FOR_DIG_SPOT)),
+                prefix: new HarmonyMethod(typeof(ArtifactsMineralsInjections), nameof(ArtifactsMineralsInjections.RandomArtifactForDigSpot_RigOddsForDonatableItems_Prefix))
             );
         }
 

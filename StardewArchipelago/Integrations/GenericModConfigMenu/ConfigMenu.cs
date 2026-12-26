@@ -152,6 +152,14 @@ namespace StardewArchipelago.Integrations.GenericModConfigMenu
 
             configMenu.AddBoolOption(
                 mod: ModManifest,
+                name: () => "Enable Biased Museum Item Chances",
+                tooltip: () => "Some museum item sources (such as artifact spots) will be noticeably rigged in the player's favor while they are still needed",
+                getValue: () => Config.EnableBiasedMuseumItemChances,
+                setValue: (value) => Config.EnableBiasedMuseumItemChances = value
+            );
+
+            configMenu.AddBoolOption(
+                mod: ModManifest,
                 name: () => "Hide Empty Archipelago Letters",
                 tooltip: () => "Letters that contain neither an item nor an unlock will be skipped, reducing clutter",
                 getValue: () => Config.HideEmptyArchipelagoLetters,

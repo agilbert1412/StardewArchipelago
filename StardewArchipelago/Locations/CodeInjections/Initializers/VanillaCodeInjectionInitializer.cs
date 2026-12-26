@@ -4,6 +4,7 @@ using StardewArchipelago.Archipelago;
 using StardewArchipelago.Archipelago.Gifting;
 using StardewArchipelago.Archipelago.SlotData.SlotEnums;
 using StardewArchipelago.Bundles;
+using StardewArchipelago.GameModifications.CodeInjections;
 using StardewArchipelago.GameModifications.CodeInjections.Television;
 using StardewArchipelago.GameModifications.Testing;
 using StardewArchipelago.Goals;
@@ -22,6 +23,7 @@ using StardewArchipelago.Serialization;
 using StardewArchipelago.Stardew;
 using StardewArchipelago.Stardew.NameMapping;
 using StardewModdingAPI;
+using EventInjections = StardewArchipelago.Locations.CodeInjections.Vanilla.EventInjections;
 
 namespace StardewArchipelago.Locations.CodeInjections.Initializers
 {
@@ -48,6 +50,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Initializers
             PhoneInjections.Initialize(logger, modHelper, archipelago, weaponsManager);
             FestivalInjections.Initialize(logger, modHelper, archipelago);
             InitializeArcadeMachines(logger, modHelper, archipelago, locationChecker, state);
+            ArtifactsMineralsInjections.Initialize(logger, modHelper, archipelago, locationChecker);
             TravelingMerchantInjections.Initialize(logger, modHelper, archipelago, locationChecker, state, testerFeatures);
             FishingInjections.Initialize(logger, modHelper, archipelago, locationChecker, itemManager, state.Wallet);
             MuseumInjections.Initialize(logger, modHelper, archipelago, locationChecker, itemManager);
