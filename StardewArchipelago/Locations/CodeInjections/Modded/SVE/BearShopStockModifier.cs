@@ -22,10 +22,6 @@ namespace StardewArchipelago.Locations.CodeInjections.Modded.SVE
 
         public BearShopStockModifier(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago, StardewItemManager stardewItemManager, NameSimplifier nameSimplifier) : base(logger, helper, archipelago, stardewItemManager, nameSimplifier)
         {
-            _logger = logger;
-            _helper = helper;
-            _archipelago = archipelago;
-            _stardewItemManager = stardewItemManager;
         }
 
         public override void OnShopStockRequested(object sender, AssetRequestedEventArgs e)

@@ -15,16 +15,10 @@ namespace StardewArchipelago.Locations.CodeInjections.Modded.SVE
 {
     public class TemperedShopStockModifier : ShopStockModifier
     {
-        private static new ArchipelagoClient _archipelago;
-        private static new StardewItemManager _stardewItemManager;
         private static readonly string[] _shopsWithTemperedWeapons = { "FlashShifter.StardewValleyExpandedCP_AlesiaVendor", "FlashShifter.StardewValleyExpandedCP_IsaacVendor" };
 
         public TemperedShopStockModifier(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago, StardewItemManager stardewItemManager, NameSimplifier nameSimplifier) : base(logger, helper, archipelago, stardewItemManager, nameSimplifier)
         {
-            _logger = logger;
-            _helper = helper;
-            _archipelago = archipelago;
-            _stardewItemManager = stardewItemManager;
         }
 
         public override void OnShopStockRequested(object sender, AssetRequestedEventArgs e)

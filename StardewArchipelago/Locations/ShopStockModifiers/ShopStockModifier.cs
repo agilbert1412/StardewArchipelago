@@ -14,7 +14,7 @@ namespace StardewArchipelago.Locations.ShopStockModifiers
     public abstract class ShopStockModifier
     {
         protected ILogger _logger;
-        protected IModHelper _helper;
+        protected IModHelper _modHelper;
         protected StardewArchipelagoClient _archipelago;
         protected StardewItemManager _stardewItemManager;
         protected NameSimplifier _nameSimplifier;
@@ -22,7 +22,7 @@ namespace StardewArchipelago.Locations.ShopStockModifiers
         public ShopStockModifier(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago, StardewItemManager stardewItemManager, NameSimplifier nameSimplifier)
         {
             _logger = logger;
-            _helper = helper;
+            _modHelper = helper;
             _archipelago = archipelago;
             _stardewItemManager = stardewItemManager;
             _nameSimplifier = nameSimplifier;

@@ -237,7 +237,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
                 __instance.readyForHarvest.Value = true;
                 var daySaveRandom = Utility.CreateDaySaveRandom(__instance.tileLocation.X * 1000.0, __instance.tileLocation.Y * (double)byte.MaxValue, __instance.directionOffset.X * 1000.0 + __instance.directionOffset.Y);
                 var possibleFish = new List<string>();
-                if (!location.TryGetFishAreaForTile(__instance.tileLocation.Value, out var id, out var data))
+                if (!location.TryGetFishAreaForTile(__instance.TileLocation, out var id, out var data))
                 {
                     data = null;
                 }
@@ -246,7 +246,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
                 var rolledFishes = new List<Object>();
                 if (!daySaveRandom.NextBool(chanceOfJunk))
                 {
-                    var crabPotFishForTile = location.GetCrabPotFishForTile(__instance.tileLocation.Value);
+                    var crabPotFishForTile = location.GetCrabPotFishForTile(__instance.TileLocation);
                     var allFishData = DataLoader.Fish(Game1.content).OrderBy(x => daySaveRandom.NextDouble()).ToArray();
                     foreach (var (fishId, fishData) in allFishData)
                     {

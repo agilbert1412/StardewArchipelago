@@ -169,7 +169,7 @@ namespace StardewArchipelago.Items.Traps
                     break;
             }
 
-            return TryMoveRecursively(gameObject, location, gameObject.tileLocation.Value, 0, prioritizeDirection);
+            return TryMoveRecursively(gameObject, location, gameObject.TileLocation, 0, prioritizeDirection);
         }
 
         private bool TryMoveRecursively(Object gameObject, GameLocation location, Vector2 objectTilePosition, int depth, Vector2? prioritizedDirection)

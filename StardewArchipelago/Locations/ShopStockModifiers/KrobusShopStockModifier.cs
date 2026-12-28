@@ -16,9 +16,6 @@ namespace StardewArchipelago.Locations.ShopStockModifiers
     {
         public KrobusShopStockModifier(ILogger logger, IModHelper helper, StardewArchipelagoClient archipelago, StardewItemManager stardewItemManager, NameSimplifier nameSimplifier) : base(logger, helper, archipelago, stardewItemManager, nameSimplifier)
         {
-            _logger = logger;
-            _helper = helper;
-            _archipelago = archipelago;
         }
 
         public override void OnShopStockRequested(object sender, AssetRequestedEventArgs e)

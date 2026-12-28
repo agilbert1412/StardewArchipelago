@@ -539,7 +539,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             if (rod.isHeavyHitter())
             {
                 Rumble.rumble(0.1f + (float)(Game1.random.NextDouble() / 4.0), 100 + Game1.random.Next(50));
-                location.damageMonster(new Rectangle(x - 32, y - 32, 64, 64), rod.upgradeLevel.Value + 1, (rod.upgradeLevel.Value + 1) * 3, false, who);
+                location.damageMonster(new Rectangle(x - 32, y - 32, 64, 64), rod.UpgradeLevel + 1, (rod.UpgradeLevel + 1) * 3, false, who);
             }
             return;
             // End of Base.DoFunction()

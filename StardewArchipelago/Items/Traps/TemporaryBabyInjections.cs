@@ -84,7 +84,7 @@ namespace StardewArchipelago.Items.Traps
             {
                 baby.Age = 1;
             }
-            if (baby.age.Value == 0 || baby.age.Value == 1)
+            if (baby.Age == 0 || baby.Age == 1)
             {
                 baby.Position = new Vector2(16f, 4f) * 64f + new Vector2(0.0f, -24f);
             }
