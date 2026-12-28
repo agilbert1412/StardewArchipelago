@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using KaitoKid.ArchipelagoUtilities.Net;
 using KaitoKid.ArchipelagoUtilities.Net.Client;
 using KaitoKid.ArchipelagoUtilities.Net.Client.ConnectionResults;
 using KaitoKid.Utilities.Interfaces;
@@ -529,6 +530,7 @@ namespace StardewArchipelago
             bugFixer.FixKnownBugs();
 
             _hintHelper.GiveHintTip(_archipelago.GetSession());
+            HintCacheService.GetMyActiveHints((int)Game1.stats.DaysPlayed);
             NoHouseInjections.BeHomelessIfNeeded();
         }
 

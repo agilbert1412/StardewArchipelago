@@ -46,10 +46,13 @@ namespace StardewArchipelago.Locations.InGameLocations
         {
         }
 
-        public ObtainableArchipelagoLocation(string locationDisplayName, string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, bool allowScouting)
+        public ObtainableArchipelagoLocation(string locationDisplayName, string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, bool allowScouting) : this(locationDisplayName, locationName, logger, modHelper, locationChecker, archipelago, allowScouting, HintCacheService.GetMyActiveHints((int)Game1.stats.DaysPlayed))
+        {
+        }
+
+        public ObtainableArchipelagoLocation(string locationDisplayName, string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, bool allowScouting, Hint[] myActiveHints)
         {
             ItemSpritesProvider.Initialize(logger, modHelper);
-            var myActiveHints = HintCacheService.GetMyActiveHints((int)Game1.stats.DaysPlayed);
             var relatedHint = myActiveHints.FirstOrDefault(hint => archipelago.GetLocationName(hint).Equals(locationName, StringComparison.OrdinalIgnoreCase));
 
             string description;
