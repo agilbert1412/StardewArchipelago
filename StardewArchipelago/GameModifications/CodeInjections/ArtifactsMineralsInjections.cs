@@ -26,6 +26,10 @@ namespace StardewArchipelago.GameModifications.CodeInjections
         private static IModHelper _modHelper;
         private static StardewArchipelagoClient _archipelago;
         private static StardewLocationChecker _locationChecker;
+        private static Dictionary<string, Dictionary<ParsedItemData, float>> _unboostedArtifactChancesByMap;
+        private static Dictionary<string, List<string>> _locationsByArtifactQualifiedId;
+        private static Hint[] _activeHints;
+        private static uint _dayLastRefreshedHints = 0;
 
         public static void Initialize(LogHandler logger, IModHelper modHelper, StardewArchipelagoClient archipelago, StardewLocationChecker locationChecker)
         {
@@ -33,6 +37,41 @@ namespace StardewArchipelago.GameModifications.CodeInjections
             _modHelper = modHelper;
             _archipelago = archipelago;
             _locationChecker = locationChecker;
+            _activeHints = _archipelago.GetMyActiveDesiredHints();
+            _dayLastRefreshedHints = Game1.stats.DaysPlayed;
+            FillUnboostedArtifactChances();
+        }
+
+        private static void FillUnboostedArtifactChances(bool force = false)
+        {
+            if (!force && _unboostedArtifactChancesByMap != null && _locationsByArtifactQualifiedId != null)
+            {
+                return;
+            }
+
+            _unboostedArtifactChancesByMap = new Dictionary<string, Dictionary<ParsedItemData, float>>();
+            _locationsByArtifactQualifiedId = new Dictionary<string, List<string>>();
+            foreach (var parsedItemData in ItemRegistry.GetObjectTypeDefinition().GetAllData())
+            {
+                if (parsedItemData.ObjectType != "Arch" && parsedItemData.ObjectType != "Minerals")
+                {
+                    continue;
+                }
+
+                if (parsedItemData.RawData is not ObjectData objectData || objectData.ArtifactSpotChances == null)
+                {
+                    continue;
+                }
+
+                var locationsForThisArtifact = _locationChecker.GetAllLocationsNotCheckedContainingWord(parsedItemData.InternalName).ToList();
+                _locationsByArtifactQualifiedId.Add(parsedItemData.QualifiedItemId, locationsForThisArtifact);
+
+                foreach (var (mapName, artifactChanceOnMap) in objectData.ArtifactSpotChances)
+                {
+                    _unboostedArtifactChancesByMap.TryAdd(mapName, new Dictionary<ParsedItemData, float>());
+                    _unboostedArtifactChancesByMap[mapName].Add(parsedItemData, artifactChanceOnMap);
+                }
+            }
         }
 
         // public static IEnumerable<ItemQueryResult> RANDOM_ARTIFACT_FOR_DIG_SPOT(string key, string arguments, ItemQueryContext context, bool avoidRepeat, HashSet<string> avoidItemIds, Action<string, string> logError)
@@ -44,34 +83,25 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                 {
                     return MethodPrefix.RUN_ORIGINAL_METHOD;
                 }
-                
-                var random = context.Random ?? Game1.random;
+
+                var mapName = context.Location.Name;
+
+                if (!_unboostedArtifactChancesByMap.TryGetValue(mapName, out var unboostedChancesOnMap) || !unboostedChancesOnMap.Any())
+                {
+                    return MethodPrefix.RUN_ORIGINAL_METHOD;
+                }
+
                 var player = context.Player;
-                var name = context.Location.Name;
                 var bonusChance = player.CurrentTool is Hoe currentTool && currentTool.hasEnchantmentOfType<ArchaeologistEnchantment>() ? 2 : 1;
                 var artifactChances = new Dictionary<ParsedItemData, float>();
-                foreach (var parsedItemData in ItemRegistry.GetObjectTypeDefinition().GetAllData())
+                UpdateHints();
+                foreach (var (parsedItemData, unboostedChance) in unboostedChancesOnMap)
                 {
-                    if (parsedItemData.ObjectType != "Arch")
-                    {
-                        continue;
-                    }
-
-                    if (parsedItemData.RawData is not ObjectData objectData || objectData.ArtifactSpotChances == null)
-                    {
-                        continue;
-                    }
-
-                    if (!objectData.ArtifactSpotChances.TryGetValue(name, out var artifactChanceOnMap))
-                    {
-                        continue;
-                    }
-
-                    var totalChance = bonusChance * artifactChanceOnMap;
-                    if (IsMissingForSomething(parsedItemData.QualifiedItemId, parsedItemData.InternalName))
+                    var totalChance = bonusChance * unboostedChance;
+                    if (IsMissingForSomething(parsedItemData))
                     {
                         totalChance = DoubleChance(totalChance);
-                        if (IsHintedForSomething(parsedItemData.InternalName))
+                        if (IsHintedForSomething(parsedItemData.InternalName, _activeHints))
                         {
                             totalChance = DoubleChance(totalChance);
                         }
@@ -86,6 +116,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                     return MethodPrefix.DONT_RUN_ORIGINAL_METHOD;
                 }
 
+                var random = context.Random ?? Game1.random;
                 var totalOdds = (float)artifactChances.Count;
                 var roll = random.NextSingle() * totalOdds;
                 var rollIndex = (int)Math.Floor(roll);
@@ -109,6 +140,17 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                 _logger.LogError($"Failed in {nameof(RandomArtifactForDigSpot_RigOddsForDonatableItems_Prefix)}:\n{ex}");
                 return MethodPrefix.RUN_ORIGINAL_METHOD;
             }
+        }
+
+        private static void UpdateHints()
+        {
+            if (Game1.stats.DaysPlayed == _dayLastRefreshedHints)
+            {
+                return;
+            }
+
+            _activeHints = _archipelago.GetMyActiveDesiredHints();
+            _dayLastRefreshedHints = Game1.stats.DaysPlayed;
         }
 
         public static IEnumerable<Object> GetAllDonatableItems()
@@ -138,22 +180,32 @@ namespace StardewArchipelago.GameModifications.CodeInjections
 
         private static bool IsMissingForSomething(Object donatableItem)
         {
-            return IsMissingForSomething(donatableItem.QualifiedItemId, donatableItem.Name);
+            return IsMissingForSomething(donatableItem.QualifiedItemId);
         }
 
-        private static bool IsMissingForSomething(string qualifiedId, string itemName)
+        private static bool IsMissingForSomething(ParsedItemData donatableItem)
         {
-            return !LibraryMuseum.HasDonatedArtifact(qualifiedId) || _locationChecker.GetAllLocationsNotCheckedContainingWord(itemName).Any();
+            return IsMissingForSomething(donatableItem.QualifiedItemId);
         }
 
-        private static bool IsHintedForSomething(Object donatableItem)
+        private static bool IsMissingForSomething(string qualifiedItemId)
         {
-            return IsHintedForSomething(donatableItem, _archipelago.GetMyActiveDesiredHints());
+            return !LibraryMuseum.HasDonatedArtifact(qualifiedItemId) || AnyLocationMissing(qualifiedItemId);
         }
 
-        private static bool IsHintedForSomething(string donatableItemName)
+        private static bool AnyLocationMissing(string qualifiedItemId)
         {
-            return IsHintedForSomething(donatableItemName, _archipelago.GetMyActiveDesiredHints());
+            foreach (var locationName in _locationsByArtifactQualifiedId[qualifiedItemId].ToArray())
+            {
+                if (_locationChecker.IsLocationMissing(locationName))
+                {
+                    return true;
+                }
+
+                _locationsByArtifactQualifiedId.Remove(locationName);
+            }
+
+            return false;
         }
 
         private static bool IsHintedForSomething(Object donatableItem, Hint[] hints)
