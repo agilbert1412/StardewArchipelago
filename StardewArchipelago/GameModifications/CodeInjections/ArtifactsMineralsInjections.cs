@@ -13,6 +13,7 @@ using StardewValley.Tools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KaitoKid.ArchipelagoUtilities.Net;
 using StardewValley.Extensions;
 using StardewValley.GameData.Objects;
 using StardewValley.ItemTypeDefinitions;
@@ -96,7 +97,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                     if (IsMissingForSomething(parsedItemData))
                     {
                         totalChance = DoubleChance(totalChance);
-                        if (IsHintedForSomething(parsedItemData.InternalName, HintCacheService.GetActiveDesiredHints()))
+                        if (IsHintedForSomething(parsedItemData.InternalName, HintCacheService.GetMyActiveDesiredHints()))
                         {
                             totalChance = DoubleChance(totalChance);
                         }
@@ -204,7 +205,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections
 
         public static Dictionary<Object, string> GetAllHintedDonatableItems(IEnumerable<Object> allMissingDonatableItems)
         {
-            var hints = HintCacheService.GetActiveDesiredHints();
+            var hints = HintCacheService.GetMyActiveDesiredHints((int)Game1.stats.DaysPlayed);
             var donatableItems = new Dictionary<Object, string>();
             foreach (var donatableItem in allMissingDonatableItems)
             {

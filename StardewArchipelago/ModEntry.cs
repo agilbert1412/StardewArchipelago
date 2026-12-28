@@ -294,7 +294,7 @@ namespace StardewArchipelago
             {
                 _locationChecker = new StardewLocationChecker(_logger, _archipelago, State.LocationsChecked);
             }
-            HintCacheService.Initialize(_logger, _helper, _archipelago);
+
             _saveCleaner = new SaveCleaner(_logger, _locationChecker);
             _jojaLocationChecker = new JojaLocationChecker(_archipelago, _locationChecker, State.JojaLocationsChecked);
             _itemPatcher = new ItemPatcher(_logger, _helper, _harmony, _archipelago);

@@ -25,21 +25,21 @@
       },
       "KaitoKid.ArchipelagoUtilities.AssetDownloader": {
         "type": "Direct",
-        "requested": "[3.1.15, )",
-        "resolved": "3.1.15",
-        "contentHash": "pDIXIaEcXbAhAqVkqEB0dY7PH2OkXB0hzlHKSDc4R1xx0kr3n+9555FA6ZfGKE7t3/0YtY0zRQkDaLRtcm2IHQ==",
+        "requested": "[3.2.0, )",
+        "resolved": "3.2.0",
+        "contentHash": "3Zh5bi/mM+KAhM99X4KCHNLYHEe4Ynj5ATSkGksytb6zrjaSthfWwyML59dg5hAD+7S5PKU1wy0APknET7V+kA==",
         "dependencies": {
-          "KaitoKid.Utilities.Interfaces": "3.1.15"
+          "KaitoKid.Utilities.Interfaces": "3.2.0"
         }
       },
       "KaitoKid.ArchipelagoUtilities.Net": {
         "type": "Direct",
-        "requested": "[3.1.15, )",
-        "resolved": "3.1.15",
-        "contentHash": "WRE8wJsKjVVMC3KL9PNyKMZV6PdicBVfFXoP2tUT/dFuHgKCpfBCPWaRpsZFvR2pSQUlyEH+ouPMQ3bnKOJ6iQ==",
+        "requested": "[3.2.0, )",
+        "resolved": "3.2.0",
+        "contentHash": "nI+5GF1J7zEM3eeNsFCsNxgzhUR4aulChE/nnfTx9zZcyF3U1JfUJUXR2aiI/7DUGpJuNgDKDZGBSj4nGHL63A==",
         "dependencies": {
           "Archipelago.MultiClient.Net": "6.6.0",
-          "KaitoKid.Utilities.Interfaces": "3.1.15"
+          "KaitoKid.Utilities.Interfaces": "3.2.0"
         }
       },
       "Pathoschild.Stardew.ModBuildConfig": {
@@ -50,8 +50,8 @@
       },
       "KaitoKid.Utilities.Interfaces": {
         "type": "Transitive",
-        "resolved": "3.1.15",
-        "contentHash": "BaV74VK+F8Q8i39A909COSVV4gP/jUC+EaNBncdfOarKzCLDPWQuGfGuN2uYeFPT1hSSdSSqg9Uit0u7v3Ok1g=="
+        "resolved": "3.2.0",
+        "contentHash": "pwzL90egRfLjXMm7dHxRBj/WDq+GbjvxQqxMKoLImUZSh3UH4q3/ZLQYEpq/JmB2xkAhvGXheAj48Z90lB0ITQ=="
       }
     }
   }

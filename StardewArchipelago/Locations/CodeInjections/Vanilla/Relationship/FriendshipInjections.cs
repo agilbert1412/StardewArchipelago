@@ -168,7 +168,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Relationship
         {
             try
             {
-                var hints = HintCacheService.GetActiveDesiredHints();
+                var hints = HintCacheService.GetMyActiveDesiredHints((int)Game1.stats.DaysPlayed);
                 var hintedLocationNames = hints.Select(hint => _archipelago.GetLocationName(hint)).Where(hintName => hintName.StartsWith($"Friendsanity: ")).ToArray();
                 _hintedFriendshipLocations = hintedLocationNames;
                 return;

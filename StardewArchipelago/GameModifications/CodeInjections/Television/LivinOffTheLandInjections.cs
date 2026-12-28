@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Archipelago.MultiClient.Net.Models;
+using KaitoKid.ArchipelagoUtilities.Net;
 using KaitoKid.ArchipelagoUtilities.Net.Constants;
 using KaitoKid.Utilities.Interfaces;
 using StardewArchipelago.Archipelago;
@@ -46,7 +47,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
                     return MethodPrefix.RUN_ORIGINAL_METHOD;
                 }
 
-                var activeHints = HintCacheService.GetActiveDesiredHints();
+                var activeHints = HintCacheService.GetMyActiveDesiredHints((int)Game1.stats.DaysPlayed);
 
 
                 if (_lastDayCheckedLotL != Game1.stats.DaysPlayed)
@@ -214,7 +215,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
 
         private static bool HasActiveHints()
         {
-            return HintCacheService.GetActiveDesiredHints().Any();
+            return HintCacheService.GetMyActiveDesiredHints((int)Game1.stats.DaysPlayed).Any();
         }
 
         private static bool HasDistantLands()

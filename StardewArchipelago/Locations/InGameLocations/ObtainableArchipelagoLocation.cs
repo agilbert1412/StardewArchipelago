@@ -1,4 +1,5 @@
 ﻿using Archipelago.MultiClient.Net.Models;
+using KaitoKid.ArchipelagoUtilities.Net;
 using KaitoKid.ArchipelagoUtilities.Net.Client;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,8 +24,6 @@ namespace StardewArchipelago.Locations.InGameLocations
         private const string ARCHIPELAGO_PREFIX = "Archipelago: ";
         private const string ARCHIPELAGO_SHORT_PREFIX = "AP: ";
         private const string ARCHIPELAGO_NO_PREFIX = "";
-        protected static Hint[] _activeHints;
-        protected static uint _lastTimeUpdatedActiveHints;
 
         private Texture2D _archipelagoTexture;
 
@@ -43,13 +42,14 @@ namespace StardewArchipelago.Locations.InGameLocations
             ModEntry.Instance.Logger.LogError($"The game attempted to use the parameterless constructor in {nameof(ObtainableArchipelagoLocation)} ({locationName}), potentially as part of a serialization process");
         }
 
-        public ObtainableArchipelagoLocation(string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, Hint[] myActiveHints, bool allowScouting) : this(locationName, locationName, logger, modHelper, locationChecker, archipelago, myActiveHints, allowScouting)
+        public ObtainableArchipelagoLocation(string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, bool allowScouting) : this(locationName, locationName, logger, modHelper, locationChecker, archipelago, allowScouting)
         {
         }
 
-        public ObtainableArchipelagoLocation(string locationDisplayName, string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, Hint[] myActiveHints, bool allowScouting)
+        public ObtainableArchipelagoLocation(string locationDisplayName, string locationName, LogHandler logger, IModHelper modHelper, ILocationChecker locationChecker, StardewArchipelagoClient archipelago, bool allowScouting)
         {
             ItemSpritesProvider.Initialize(logger, modHelper);
+            var myActiveHints = HintCacheService.GetMyActiveHints((int)Game1.stats.DaysPlayed);
             var relatedHint = myActiveHints.FirstOrDefault(hint => archipelago.GetLocationName(hint).Equals(locationName, StringComparison.OrdinalIgnoreCase));
 
             string description;
@@ -173,22 +173,11 @@ namespace StardewArchipelago.Locations.InGameLocations
 
             if (locationChecker.IsLocationMissing(locationName))
             {
-                var currentTime = GetUniqueTimeIdentifier();
-                if (currentTime != _lastTimeUpdatedActiveHints || _activeHints == null)
-                {
-                    _activeHints = archipelago.GetMyActiveHints();
-                    _lastTimeUpdatedActiveHints = currentTime;
-                }
-                var item = new ObtainableArchipelagoLocation(locationName.Trim(), logger, modHelper, locationChecker, archipelago, _activeHints, true);
+                var item = new ObtainableArchipelagoLocation(locationName.Trim(), logger, modHelper, locationChecker, archipelago, true);
                 return new ItemQueryResult[] { new(item) };
             }
 
             return Enumerable.Empty<ItemQueryResult>();
-        }
-
-        protected static uint GetUniqueTimeIdentifier()
-        {
-            return Game1.stats.DaysPlayed * 3000 + (uint)Game1.timeOfDay;
         }
     }
 }

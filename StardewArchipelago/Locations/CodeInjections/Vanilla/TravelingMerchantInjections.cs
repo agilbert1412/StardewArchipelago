@@ -18,6 +18,7 @@ using StardewValley.Menus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KaitoKid.ArchipelagoUtilities.Net;
 using xTile.Dimensions;
 using Object = StardewValley.Object;
 using Rectangle = xTile.Dimensions.Rectangle;
@@ -400,8 +401,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             var chosenApItem = apItems[random.Next(0, apItems.Count)];
 
             var scamName = _merchantApItemNames[random.Next(0, _merchantApItemNames.Length)];
-            var myActiveHints = _archipelago.GetMyActiveHints();
-            var apLocation = new ObtainableArchipelagoLocation(scamName, chosenApItem, _logger, _modHelper, _locationChecker, _archipelago, myActiveHints, true);
+            var apLocation = new ObtainableArchipelagoLocation(scamName, chosenApItem, _logger, _modHelper, _locationChecker, _archipelago, true);
             var price = _merchantPrices[random.Next(0, _merchantPrices.Length)];
 
             yield return new ItemQueryResult(apLocation)

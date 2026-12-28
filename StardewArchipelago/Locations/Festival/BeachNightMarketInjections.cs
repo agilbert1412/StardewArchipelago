@@ -77,7 +77,7 @@ namespace StardewArchipelago.Locations.Festival
                     {
                         if (_paintingTextureToday == null || _lastDayUpdatedPaintingTexture < Game1.stats.DaysPlayed)
                         {
-                            var myActiveHints = _archipelago.GetMyActiveHints();
+                            var myActiveHints = HintCacheService.GetMyActiveHints((int)Game1.stats.DaysPlayed);
                             var relatedHint = myActiveHints.FirstOrDefault(hint => _archipelago.GetLocationName(hint).Equals(paintingLocationSoldToday, StringComparison.OrdinalIgnoreCase));
                             _paintingTextureToday = ItemSpritesProvider.GetCorrectTexture(_logger, _modHelper, _archipelago, scoutedPainting, relatedHint);
                             _lastDayUpdatedPaintingTexture = Game1.stats.DaysPlayed;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Archipelago.MultiClient.Net.Models;
+using KaitoKid.ArchipelagoUtilities.Net;
 using Microsoft.Xna.Framework.Content;
 using StardewArchipelago.Constants.Modded;
 using StardewArchipelago.Extensions;
@@ -299,7 +300,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
 
             var specialOrderInstances = CreateSpecialOrderInstancesForType(specialOrdersThatCanBeStartedToday, orderType, random);
 
-            var hints = HintCacheService.GetActiveDesiredHints();
+            var hints = HintCacheService.GetMyActiveDesiredHints();
 
             ChooseTwoOrders(specialOrderInstances, hints, random);
         }

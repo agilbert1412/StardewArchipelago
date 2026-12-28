@@ -9,6 +9,7 @@ using StardewValley.Menus;
 using StardewArchipelago.Locations.InGameLocations;
 using System.Collections.Generic;
 using Archipelago.MultiClient.Net.Models;
+using KaitoKid.ArchipelagoUtilities.Net;
 using Microsoft.Xna.Framework;
 using StardewArchipelago.Archipelago;
 using StardewArchipelago.Logging;
@@ -184,18 +185,17 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
         private static Dictionary<ISalable, ItemStockInformation> CreateWizardBlueprintItems()
         {
             var salableItems = new Dictionary<ISalable, ItemStockInformation>();
-            var hints = HintCacheService.GetActiveDesiredHints();
-            AddCheckItemToStock(salableItems, EARTH_OBELISK, 500_000, new []{ IridiumBar(10), new Object(ObjectIds.EARTH_CRYSTAL, 10)  }, hints);
-            AddCheckItemToStock(salableItems, WATER_OBELISK, 500_000, new[] { IridiumBar(5), new Object(ObjectIds.CLAM, 10), new Object(ObjectIds.CORAL, 10) }, hints);
-            AddCheckItemToStock(salableItems, DESERT_OBELISK, 1_000_000, new[] { IridiumBar(20), new Object(ObjectIds.COCONUT, 10), new Object(ObjectIds.CACTUS_FRUIT, 10) }, hints);
-            AddCheckItemToStock(salableItems, ISLAND_OBELISK, 1_000_000, new[] { IridiumBar(10), new Object(ObjectIds.DRAGON_TOOTH, 10), new Object(ObjectIds.BANANA, 10) }, hints);
-            AddCheckItemToStock(salableItems, JUNIMO_HUT, 20_000, new []{ new Object(ObjectIds.STONE, 200), new Object(ObjectIds.STARFRUIT, 9), new Object(ObjectIds.FIBER, 100) }, hints);
-            AddCheckItemToStock(salableItems, GOLD_CLOCK, 10_000_000, Array.Empty<Item>(), hints);
+            AddCheckItemToStock(salableItems, EARTH_OBELISK, 500_000, new []{ IridiumBar(10), new Object(ObjectIds.EARTH_CRYSTAL, 10)  });
+            AddCheckItemToStock(salableItems, WATER_OBELISK, 500_000, new[] { IridiumBar(5), new Object(ObjectIds.CLAM, 10), new Object(ObjectIds.CORAL, 10) });
+            AddCheckItemToStock(salableItems, DESERT_OBELISK, 1_000_000, new[] { IridiumBar(20), new Object(ObjectIds.COCONUT, 10), new Object(ObjectIds.CACTUS_FRUIT, 10) });
+            AddCheckItemToStock(salableItems, ISLAND_OBELISK, 1_000_000, new[] { IridiumBar(10), new Object(ObjectIds.DRAGON_TOOTH, 10), new Object(ObjectIds.BANANA, 10) });
+            AddCheckItemToStock(salableItems, JUNIMO_HUT, 20_000, new []{ new Object(ObjectIds.STONE, 200), new Object(ObjectIds.STARFRUIT, 9), new Object(ObjectIds.FIBER, 100) });
+            AddCheckItemToStock(salableItems, GOLD_CLOCK, 10_000_000, Array.Empty<Item>());
 
             return salableItems;
         }
 
-        private static void AddCheckItemToStock(Dictionary<ISalable, ItemStockInformation> shopItems, string buildingName, int price, Item[] materials, Hint[] hints)
+        private static void AddCheckItemToStock(Dictionary<ISalable, ItemStockInformation> shopItems, string buildingName, int price, Item[] materials)
         {
             var locationName = string.Format(BUILDING_BLUEPRINT_LOCATION_NAME, buildingName);
             if (!_locationChecker.IsLocationMissing(locationName))
@@ -210,7 +210,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
             var materialsString = string.Join(',', materials.Select(x => GetMaterialString(x, 1.0)));
 
 
-            var blueprintCheck = new ObtainableArchipelagoLocation(locationName, _logger, _modHelper, _locationChecker, _archipelago, hints, true);
+            var blueprintCheck = new ObtainableArchipelagoLocation(locationName, _logger, _modHelper, _locationChecker, _archipelago, true);
             blueprintCheck.modData.Add(ShopMenuInjections.MATERIALS_KEY, materialsString);
 
 
