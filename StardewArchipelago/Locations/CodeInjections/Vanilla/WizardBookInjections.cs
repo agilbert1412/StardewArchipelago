@@ -184,7 +184,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
         private static Dictionary<ISalable, ItemStockInformation> CreateWizardBlueprintItems()
         {
             var salableItems = new Dictionary<ISalable, ItemStockInformation>();
-            var hints = _archipelago.GetMyActiveDesiredHints();
+            var hints = HintCacheService.GetActiveDesiredHints();
             AddCheckItemToStock(salableItems, EARTH_OBELISK, 500_000, new []{ IridiumBar(10), new Object(ObjectIds.EARTH_CRYSTAL, 10)  }, hints);
             AddCheckItemToStock(salableItems, WATER_OBELISK, 500_000, new[] { IridiumBar(5), new Object(ObjectIds.CLAM, 10), new Object(ObjectIds.CORAL, 10) }, hints);
             AddCheckItemToStock(salableItems, DESERT_OBELISK, 1_000_000, new[] { IridiumBar(20), new Object(ObjectIds.COCONUT, 10), new Object(ObjectIds.CACTUS_FRUIT, 10) }, hints);

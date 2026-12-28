@@ -17,7 +17,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
     {
         private static ILogger _logger;
         private static StardewArchipelagoClient _archipelago;
-        private static Hint[] _myActiveHints;
         private static List<string> _orderedTips;
 
         private static uint _lastDayCheckedLotL;
@@ -27,7 +26,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
         {
             _logger = logger;
             _archipelago = archipelago;
-            _myActiveHints = _archipelago.GetMyActiveDesiredHints();
             var random = new Random((int)Game1.uniqueIDForThisGame);
             var validTips = ArchipelagoTips.Keys.Skip(1).Where(x => ArchipelagoTips[x]()).ToList();
             var firstTip = ArchipelagoTips.First().Key;
@@ -48,7 +46,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
                     return MethodPrefix.RUN_ORIGINAL_METHOD;
                 }
 
-                _myActiveHints = _archipelago.GetMyActiveDesiredHints();
+                var activeHints = HintCacheService.GetActiveDesiredHints();
 
 
                 if (_lastDayCheckedLotL != Game1.stats.DaysPlayed)
@@ -71,8 +69,8 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
                 {
                     var seed = Game1.uniqueIDForThisGame + Game1.stats.DaysPlayed; //  + (ulong)(Game1.ticks % 100);
                     var random = new Random((int)seed);
-                    var hintIndex = random.Next(_myActiveHints.Length);
-                    var hint = _myActiveHints[hintIndex];
+                    var hintIndex = random.Next(activeHints.Length);
+                    var hint = activeHints[hintIndex];
                     var formattedTip = string.Format(episode,
                         _archipelago.GetLocationName(hint),
                         _archipelago.GetPlayerName(hint.ReceivingPlayer),
@@ -216,7 +214,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections.Television
 
         private static bool HasActiveHints()
         {
-            return _myActiveHints.Any();
+            return HintCacheService.GetActiveDesiredHints().Any();
         }
 
         private static bool HasDistantLands()

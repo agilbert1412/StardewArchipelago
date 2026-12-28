@@ -299,7 +299,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla
 
             var specialOrderInstances = CreateSpecialOrderInstancesForType(specialOrdersThatCanBeStartedToday, orderType, random);
 
-            var hints = _archipelago.GetMyActiveDesiredHints();
+            var hints = HintCacheService.GetActiveDesiredHints();
 
             ChooseTwoOrders(specialOrderInstances, hints, random);
         }

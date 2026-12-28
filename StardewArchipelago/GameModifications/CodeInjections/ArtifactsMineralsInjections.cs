@@ -28,8 +28,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections
         private static StardewLocationChecker _locationChecker;
         private static Dictionary<string, Dictionary<ParsedItemData, float>> _unboostedArtifactChancesByMap;
         private static Dictionary<string, List<string>> _locationsByArtifactQualifiedId;
-        private static Hint[] _activeHints;
-        private static uint _dayLastRefreshedHints = 0;
 
         public static void Initialize(LogHandler logger, IModHelper modHelper, StardewArchipelagoClient archipelago, StardewLocationChecker locationChecker)
         {
@@ -37,8 +35,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections
             _modHelper = modHelper;
             _archipelago = archipelago;
             _locationChecker = locationChecker;
-            _activeHints = _archipelago.GetMyActiveDesiredHints();
-            _dayLastRefreshedHints = Game1.stats.DaysPlayed;
             FillUnboostedArtifactChances();
         }
 
@@ -94,14 +90,13 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                 var player = context.Player;
                 var bonusChance = player.CurrentTool is Hoe currentTool && currentTool.hasEnchantmentOfType<ArchaeologistEnchantment>() ? 2 : 1;
                 var artifactChances = new Dictionary<ParsedItemData, float>();
-                UpdateHints();
                 foreach (var (parsedItemData, unboostedChance) in unboostedChancesOnMap)
                 {
                     var totalChance = bonusChance * unboostedChance;
                     if (IsMissingForSomething(parsedItemData))
                     {
                         totalChance = DoubleChance(totalChance);
-                        if (IsHintedForSomething(parsedItemData.InternalName, _activeHints))
+                        if (IsHintedForSomething(parsedItemData.InternalName, HintCacheService.GetActiveDesiredHints()))
                         {
                             totalChance = DoubleChance(totalChance);
                         }
@@ -140,17 +135,6 @@ namespace StardewArchipelago.GameModifications.CodeInjections
                 _logger.LogError($"Failed in {nameof(RandomArtifactForDigSpot_RigOddsForDonatableItems_Prefix)}:\n{ex}");
                 return MethodPrefix.RUN_ORIGINAL_METHOD;
             }
-        }
-
-        private static void UpdateHints()
-        {
-            if (Game1.stats.DaysPlayed == _dayLastRefreshedHints)
-            {
-                return;
-            }
-
-            _activeHints = _archipelago.GetMyActiveDesiredHints();
-            _dayLastRefreshedHints = Game1.stats.DaysPlayed;
         }
 
         public static IEnumerable<Object> GetAllDonatableItems()
@@ -220,7 +204,7 @@ namespace StardewArchipelago.GameModifications.CodeInjections
 
         public static Dictionary<Object, string> GetAllHintedDonatableItems(IEnumerable<Object> allMissingDonatableItems)
         {
-            var hints = _archipelago.GetMyActiveDesiredHints();
+            var hints = HintCacheService.GetActiveDesiredHints();
             var donatableItems = new Dictionary<Object, string>();
             foreach (var donatableItem in allMissingDonatableItems)
             {

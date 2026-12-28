@@ -938,7 +938,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Quests
 
         private static List<string> CreateWeightedMissingLocations()
         {
-            var hints = _archipelago.GetMyActiveDesiredHints();
+            var hints = HintCacheService.GetActiveDesiredHints();
             var weightedHelpWanteds = new List<string>();
             var allHelpWantedQuests = QuestLocations.HelpWantedQuests.Keys;
             var remainingHelpWanteds = QuestLocations.GetRemainingHelpWanteds(_locationChecker);

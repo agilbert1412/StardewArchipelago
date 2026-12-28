@@ -130,7 +130,7 @@ namespace StardewArchipelago.Locations.CodeInjections.Vanilla.Bundles
             var hints = _archipelago.GetHints();
             _hintsInMyWorld = hints.Where(x => x.FindingPlayer == _archipelago.GetCurrentPlayer().Slot).ToArray();
             _hintsForMe = _archipelago.GetActiveDesiredHintsForMe();
-            _hintsFromMe = _archipelago.GetMyActiveDesiredHints();
+            _hintsFromMe = HintCacheService.GetActiveDesiredHints();
         }
 
         private void InitializeClothesMenu()
