@@ -253,7 +253,7 @@ namespace StardewArchipelago.Locations.Jojapocalypse
                     season = festivalDateKey.Substring(0, indexSplit);
                 }
 
-                return SeasonsRandomizer.GetUnlockedSeasons().Contains(season);
+                return SeasonsRandomizer.GetUnlockedSeasons().Contains(season, StringComparer.InvariantCultureIgnoreCase);
             }
 
             return true;
