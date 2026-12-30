@@ -44,7 +44,7 @@ namespace StardewArchipelago.Archipelago.Gifting
                 }
 
                 var giftObject = Game1.player.ActiveObject;
-                if (!GiftGenerator.TryCreateGiftItem(Game1.player.ActiveObject, isTrap, out var giftItem, out var giftTraits, out var errorMessage))
+                if (!GiftGenerator.TryCreateGiftItem(giftObject, isTrap, out var giftItem, out var giftTraits, out var errorMessage))
                 {
                     Game1.chatBox?.addMessage(errorMessage, Color.Gold);
                     return;
@@ -87,6 +87,7 @@ namespace StardewArchipelago.Archipelago.Gifting
                 return;
             }
         }
+
         private bool TrySendGiftToBundle(string slotName)
         {
             if (!slotName.Equals("Bundle", StringComparison.InvariantCultureIgnoreCase) &&
@@ -97,12 +98,17 @@ namespace StardewArchipelago.Archipelago.Gifting
 
             slotName = MemeBundleNames.COOPERATION + " Bundle";
 
+            var giftObject = Game1.player.ActiveObject;
+            if (giftObject == null)
+            {
+                return false;
+            }
+
             if (!ArchipelagoJunimoNoteMenu.IsBundleRemaining(MemeBundleNames.COOPERATION))
             {
                 return false;
             }
 
-            var giftObject = Game1.player.ActiveObject;
             var tax = GetTaxForItem(giftObject, out var itemValue, out var taxRate);
             tax *= 2;
             taxRate *= 2;
